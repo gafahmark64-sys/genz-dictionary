@@ -1,13 +1,15 @@
+
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "GENZ Dictionary Entry",
-  "description": "Standard structure for every dictionary entry.",
   "type": "object",
   "required": [
     "id",
     "term",
     "definition",
     "examples",
+    "generation",
+    "usageCategories",
     "regions",
     "status",
     "lastReviewed"
@@ -17,13 +19,15 @@
       "type": "string"
     },
     "term": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "pronunciation": {
-      "type": ["string", "null"]
+      "type": "string"
     },
     "definition": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "context": {
       "type": "string"
@@ -40,26 +44,58 @@
         "type": "string"
       }
     },
+    "generation": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gen-alpha",
+          "gen-z",
+          "millennials",
+          "gen-x",
+          "boomers",
+          "multi-generational",
+          "uncertain"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "usageCategories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "informal",
+          "formal",
+          "official",
+          "workplace"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "regions": {
       "type": "array",
       "items": {
         "type": "string"
-      }
-    },
-    "generation": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
+      },
+      "minItems": 1
     },
     "origin": {
       "type": "object",
       "properties": {
         "description": {
-          "type": ["string", "null"]
+          "type": "string"
         },
         "confidence": {
-          "enum": ["verified", "reported", "uncertain", "unknown"]
+          "type": "string",
+          "enum": [
+            "verified",
+            "reported",
+            "uncertain",
+            "unknown"
+          ]
         },
         "sources": {
           "type": "array",
@@ -68,14 +104,24 @@
             "format": "uri"
           }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "status": {
-      "enum": ["emerging", "popular", "fading", "outdated", "regional", "uncertain"]
+      "type": "string",
+      "enum": [
+        "emerging",
+        "popular",
+        "fading",
+        "outdated",
+        "regional",
+        "uncertain"
+      ]
     },
     "lastReviewed": {
       "type": "string",
       "format": "date"
     }
-  }
+  },
+  "additionalProperties": false
 }
