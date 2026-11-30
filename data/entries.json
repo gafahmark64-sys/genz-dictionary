@@ -1,16 +1,8 @@
-{
-  "dictionary": {
-    "name": "GENZ Dictionary",
-    "version": "1.0.0",
-    "description": "A global slang, language and cultural intelligence dictionary."
-  },
-  "entries": []
-}
 
 {
   "dictionary": {
     "name": "GENZ Dictionary",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "A global slang, language and cultural intelligence dictionary."
   },
   "entries": [
@@ -18,8 +10,8 @@
       "id": "GH-001",
       "term": "Charley",
       "pronunciation": "CHAH-ley",
-      "definition": "A familiar Ghanaian expression used to address a friend or peer. It can also add emphasis, surprise, agreement or frustration, depending on the speaker's tone and the situation.",
-      "context": "Common in informal Ghanaian conversation, including Ghanaian English and Pidgin. Also commonly written as Chale or Charlie.",
+      "definition": "A familiar Ghanaian expression used to address a friend or peer. It can also express surprise, agreement or frustration, depending on context and tone.",
+      "context": "Common in informal Ghanaian English and Pidgin. Also written as Chale or Charlie.",
       "examples": [
         "Charley, it's been a long time!",
         "Ei, Charley! That was surprising.",
@@ -31,12 +23,18 @@
         "Friend",
         "Mate"
       ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
       "regions": [
         "Ghana",
         "West Africa"
       ],
       "origin": {
-        "description": "The expression is established in Ghanaian English and Pidgin. Its deeper origin is uncertain; different accounts suggest possible connections to the English name Charlie or local language influences.",
+        "description": "Established in Ghanaian English and Pidgin. Its deeper origin is uncertain, with different proposed explanations.",
         "confidence": "uncertain",
         "sources": [
           "https://era.ed.ac.uk/server/api/core/bitstreams/c222124c-cdc1-4fbc-8ac3-9b735f170db5/content",
@@ -50,8 +48,8 @@
       "id": "GH-002",
       "term": "Eii",
       "pronunciation": "AY",
-      "definition": "A Ghanaian exclamation used to express surprise, amazement or a strong reaction to something.",
-      "context": "Common in informal Ghanaian speech and online conversations. Spelling can vary, including Ei and Eyy.",
+      "definition": "A Ghanaian exclamation used to express surprise, amazement or a strong reaction.",
+      "context": "Common in informal Ghanaian speech and online conversations. Spelling variations include Ei and Eyy.",
       "examples": [
         "Eii, I didn't expect that!",
         "Eii, this is surprising."
@@ -59,6 +57,12 @@
       "synonyms": [
         "Ei",
         "Eyy"
+      ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
       ],
       "regions": [
         "Ghana",
