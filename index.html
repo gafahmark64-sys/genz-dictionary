@@ -5,79 +5,75 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#F7F7F4">
-
+  <meta name="description" content="Explore global slang, Gen Z language and cultural expressions from Ghana, Africa and around the world.">
   <title>GENZ Dictionary | Language & Culture</title>
-
-  <meta name="description" content="Explore global slang, modern expressions and cultural meanings from Ghana, Africa and around the world.">
 
   <style>
     :root {
       --background: #F7F7F4;
       --white: #FFFFFF;
-      --text: #252A30;
+      --dark: #252A30;
       --muted: #73777D;
       --gold: #B58A3B;
       --gold-dark: #8B682B;
-      --border: #E5E7E5;
+      --border: #E8E4DA;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
     }
 
     body {
+      margin: 0;
       background: var(--background);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-      line-height: 1.7;
+      color: var(--dark);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
     }
 
     header {
       background: var(--white);
       border-bottom: 1px solid var(--border);
-      padding: 18px 20px;
+      padding: 18px 6%;
     }
 
-    nav {
+    .nav {
       max-width: 1100px;
       margin: auto;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 15px;
     }
 
-    .logo {
-      color: var(--gold-dark);
-      font-size: 20px;
+    .brand {
+      color: var(--dark);
+      font-size: 21px;
       font-weight: 800;
       letter-spacing: 1px;
     }
 
-    nav a {
-      color: var(--text);
-      text-decoration: none;
-      font-size: 14px;
+    .brand span {
+      color: var(--gold);
     }
 
-    nav a:hover {
-      color: var(--gold-dark);
+    .nav-note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 45px 6% 70px;
     }
 
     .hero {
       text-align: center;
-      padding: 85px 20px 70px;
-      max-width: 850px;
-      margin: auto;
+      padding: 35px 0 40px;
     }
 
-    .tag {
+    .eyebrow {
       color: var(--gold-dark);
       font-size: 12px;
       font-weight: bold;
@@ -86,173 +82,200 @@
     }
 
     h1 {
-      font-size: clamp(36px, 7vw, 60px);
-      line-height: 1.15;
-      margin: 20px 0;
+      font-size: clamp(34px, 7vw, 58px);
+      line-height: 1.12;
+      margin: 12px 0;
     }
 
     .hero p {
-      color: var(--muted);
       max-width: 620px;
-      margin: auto;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 16px;
     }
 
     .search-area {
-      max-width: 650px;
-      margin: 32px auto 0;
+      max-width: 680px;
+      margin: 28px auto 0;
       display: flex;
       gap: 10px;
+    }
+
+    input, select, button {
+      font: inherit;
     }
 
     .search-area input {
       flex: 1;
       min-width: 0;
-      padding: 16px;
+      padding: 15px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: white;
-      color: var(--text);
-      font-size: 16px;
+      border-radius: 8px;
+      background: var(--white);
+      outline-color: var(--gold);
     }
 
     button {
-      font-family: inherit;
+      cursor: pointer;
     }
 
-    .search-area button {
-      padding: 0 25px;
-      border: none;
-      border-radius: 10px;
+    .search-button {
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 8px;
       background: var(--gold);
       color: white;
       font-weight: bold;
-      cursor: pointer;
     }
 
-    .search-area button:hover {
+    .search-button:hover {
       background: var(--gold-dark);
     }
 
-    main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 25px 20px;
+    .section-title {
+      margin: 35px 0 15px;
+      font-size: 21px;
     }
 
-    .section {
-      margin-bottom: 60px;
-    }
-
-    .section-heading {
-      margin-bottom: 22px;
-    }
-
-    .section-heading h2 {
-      font-size: 26px;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .categories {
+    .regions {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
     }
 
-    .category {
-      background: white;
+    .region-card {
+      padding: 18px 10px;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 25px 15px;
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--dark);
+      font-weight: bold;
       text-align: center;
-      cursor: pointer;
-      transition: 0.2s;
     }
 
-    .category:hover {
+    .region-card:hover,
+    .region-card.active {
       border-color: var(--gold);
-      transform: translateY(-3px);
-    }
-
-    .category strong {
-      display: block;
       color: var(--gold-dark);
-      font-size: 18px;
+      background: #FBF8F0;
     }
 
-    .category span {
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .filter-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--dark);
+    }
+
+    .results-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 28px 0 15px;
+    }
+
+    .results-heading h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    #resultCount {
       color: var(--muted);
       font-size: 13px;
     }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin: 20px 0;
-    }
-
-    .filters button {
-      background: white;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 30px;
-      padding: 9px 18px;
-      cursor: pointer;
-    }
-
-    .filters button.active {
-      background: var(--gold);
-      color: white;
-      border-color: var(--gold);
-    }
-
     .entries {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
     }
 
     .entry {
-      background: white;
+      padding: 22px;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
+      border-radius: 10px;
+      background: var(--white);
     }
 
     .entry h3 {
-      color: var(--gold-dark);
-      font-size: 22px;
-      margin-bottom: 10px;
+      margin: 0 0 5px;
+      font-size: 23px;
     }
 
-    .entry p {
+    .pronunciation {
+      color: var(--gold-dark);
+      font-size: 13px;
+    }
+
+    .definition {
+      margin: 14px 0;
+    }
+
+    .context {
       color: var(--muted);
       font-size: 14px;
-      margin-bottom: 10px;
     }
 
-    .entry small {
+    .example-title {
+      margin: 15px 0 5px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .examples {
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 15px;
+    }
+
+    .tag {
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: #F5F1E8;
       color: var(--gold-dark);
+      font-size: 11px;
     }
 
-    .message {
+    .empty, .message {
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
       color: var(--muted);
       text-align: center;
-      padding: 35px 10px;
-      grid-column: 1 / -1;
     }
 
     footer {
-      background: white;
+      padding: 28px 6%;
       border-top: 1px solid var(--border);
-      text-align: center;
-      padding: 35px 20px;
-      margin-top: 65px;
+      background: var(--white);
       color: var(--muted);
+      text-align: center;
       font-size: 13px;
     }
 
@@ -260,21 +283,29 @@
       color: var(--gold-dark);
     }
 
-    @media (max-width: 480px) {
-      .hero {
-        padding-top: 55px;
+    @media (max-width: 650px) {
+      main {
+        padding-top: 25px;
+      }
+
+      .regions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .entries {
+        grid-template-columns: 1fr;
       }
 
       .search-area {
         flex-direction: column;
       }
 
-      .search-area button {
-        padding: 14px;
-      }
-
-      .logo {
-        font-size: 16px;
+      .search-button {
+        width: 100%;
       }
     }
   </style>
@@ -282,229 +313,302 @@
 
 <body>
 
-  <header>
-    <nav>
-      <div class="logo">GENZ DICTIONARY</div>
-      <a href="#dictionary">Explore</a>
-    </nav>
-  </header>
+<header>
+  <div class="nav">
+    <div class="brand">GENZ <span>Dictionary</span></div>
+    <div class="nav-note">Language. Culture. Connection.</div>
+  </div>
+</header>
+
+<main>
 
   <section class="hero">
-    <div class="tag">Language • Culture • Generations</div>
-
-    <h1>Understand the language of a changing world.</h1>
-
+    <div class="eyebrow">A Global Language & Culture Guide</div>
+    <h1>Understand the language of a generation.</h1>
     <p>
-      Discover modern slang, internet expressions and cultural
-      meanings from Ghana, Africa and around the globe.
+      Discover slang, expressions and cultural meanings
+      from Ghana, Africa and around the world.
     </p>
 
     <div class="search-area">
       <input
-        type="search"
         id="searchInput"
-        placeholder="Search an expression..."
+        type="search"
+        placeholder="Search a word or expression..."
         aria-label="Search dictionary"
       >
-      <button id="searchButton">Search</button>
+      <button class="search-button" id="searchButton">
+        Search
+      </button>
     </div>
   </section>
 
-  <main>
+  <section>
+    <h2 class="section-title">Explore regions</h2>
 
-    <section class="section">
-      <div class="section-heading">
-        <h2>Explore Regions</h2>
-        <p>Discover the language of different communities.</p>
+    <div class="regions">
+      <button class="region-card" data-region="Ghana">Ghana</button>
+      <button class="region-card" data-region="Africa">Africa</button>
+      <button class="region-card" data-region="West Africa">West Africa</button>
+      <button class="region-card" data-region="Global">Global</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">Explore classifications</h2>
+
+    <div class="filters">
+
+      <div class="filter-group">
+        <label for="generationFilter">GENERATION</label>
+        <select id="generationFilter">
+          <option value="">All generations</option>
+          <option value="gen-alpha">Gen Alpha</option>
+          <option value="gen-z">Gen Z</option>
+          <option value="millennials">Millennials</option>
+          <option value="gen-x">Gen X</option>
+          <option value="boomers">Boomers</option>
+          <option value="multi-generational">Multi-generational</option>
+          <option value="uncertain">Uncertain</option>
+        </select>
       </div>
 
-      <div class="categories">
-        <div class="category" data-category="Ghana">
-          <strong>Ghana</strong>
-          <span>Ghanaian expressions</span>
-        </div>
-
-        <div class="category" data-category="Africa">
-          <strong>Africa</strong>
-          <span>African expressions</span>
-        </div>
-
-        <div class="category" data-category="Global">
-          <strong>Global</strong>
-          <span>Worldwide slang</span>
-        </div>
-
-        <div class="category" data-category="Internet">
-          <strong>Internet</strong>
-          <span>Digital language</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="dictionary">
-      <div class="section-heading">
-        <h2>Explore the Dictionary</h2>
-        <p>Find expressions and understand their meanings.</p>
+      <div class="filter-group">
+        <label for="usageFilter">USAGE</label>
+        <select id="usageFilter">
+          <option value="">All usage types</option>
+          <option value="informal">Informal</option>
+          <option value="formal">Formal</option>
+          <option value="official">Official</option>
+          <option value="workplace">Workplace</option>
+        </select>
       </div>
 
-      <div class="filters">
-        <button class="active" data-region="all">All</button>
-        <button data-region="Ghana">Ghana</button>
-        <button data-region="Africa">Africa</button>
-        <button data-region="Global">Global</button>
-        <button data-region="Internet">Internet</button>
+      <div class="filter-group">
+        <label for="statusFilter">TREND STATUS</label>
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option value="emerging">Emerging</option>
+          <option value="popular">Popular</option>
+          <option value="fading">Fading</option>
+          <option value="outdated">Outdated</option>
+          <option value="regional">Regional</option>
+          <option value="uncertain">Uncertain</option>
+        </select>
       </div>
 
-      <div class="entries" id="entries">
-        <div class="message">Loading dictionary...</div>
-      </div>
-    </section>
+    </div>
+  </section>
 
-  </main>
+  <section>
+    <div class="results-heading">
+      <h2>Dictionary entries</h2>
+      <span id="resultCount">Loading...</span>
+    </div>
 
-  <footer>
-    <strong>GENZ Dictionary</strong>
-    <p>A global slang, language and cultural intelligence dictionary.</p>
-    <p>Language evolves. Culture gives it meaning.</p>
-  </footer>
+    <div id="entries" class="entries">
+      <div class="message">Loading dictionary...</div>
+    </div>
+  </section>
 
-  <script>
-    const entriesContainer =
-      document.getElementById("entries");
+</main>
 
-    const searchInput =
-      document.getElementById("searchInput");
+<footer>
+  <strong>GENZ Dictionary</strong><br>
+  A global slang, language and cultural intelligence dictionary.
+  <br><br>
+  Language evolves. Understanding grows.
+</footer>
 
-    const searchButton =
-      document.getElementById("searchButton");
+<script>
+  let allEntries = [];
+  let selectedRegion = "";
 
-    const filterButtons =
-      document.querySelectorAll("[data-region]");
+  const entriesContainer = document.getElementById("entries");
+  const searchInput = document.getElementById("searchInput");
+  const generationFilter = document.getElementById("generationFilter");
+  const usageFilter = document.getElementById("usageFilter");
+  const statusFilter = document.getElementById("statusFilter");
+  const resultCount = document.getElementById("resultCount");
 
-    const categories =
-      document.querySelectorAll("[data-category]");
+  function makeTag(value) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = String(value).replaceAll("-", " ");
+    return tag;
+  }
 
-    let dictionaryEntries = [];
-    let activeRegion = "all";
+  function renderEntries(entries) {
+    entriesContainer.replaceChildren();
 
-    async function loadDictionary() {
-      try {
-        const response =
-          await fetch("./data/entries.json");
+    resultCount.textContent =
+      entries.length + (entries.length === 1 ? " entry" : " entries");
 
-        if (!response.ok) {
-          throw new Error("Could not load dictionary.");
-        }
-
-        const data = await response.json();
-
-        dictionaryEntries = data.entries || [];
-
-        renderEntries();
-
-      } catch (error) {
-        entriesContainer.innerHTML =
-          '<div class="message">Dictionary data is temporarily unavailable.</div>';
-      }
+    if (entries.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No matching expressions found. Try another search or filter.";
+      entriesContainer.appendChild(empty);
+      return;
     }
 
-    function renderEntries() {
-      const searchTerm =
-        searchInput.value.trim().toLowerCase();
+    entries.forEach(entry => {
+      const card = document.createElement("article");
+      card.className = "entry";
 
-      const filtered = dictionaryEntries.filter(entry => {
-        const regions = (entry.regions || [])
-          .map(region => region.toLowerCase());
+      const title = document.createElement("h3");
+      title.textContent = entry.term || "Untitled expression";
+      card.appendChild(title);
 
-        const searchableText = [
-          entry.term,
-          entry.definition,
-          entry.context,
-          ...(entry.regions || [])
-        ].join(" ").toLowerCase();
-
-        const matchesSearch =
-          searchableText.includes(searchTerm);
-
-        const matchesRegion =
-          activeRegion === "all" ||
-          regions.includes(activeRegion.toLowerCase()) ||
-          (
-            activeRegion === "Africa" &&
-            regions.some(region =>
-              ["ghana", "nigeria", "south africa", "africa"]
-                .includes(region)
-            )
-          );
-
-        return matchesSearch && matchesRegion;
-      });
-
-      entriesContainer.innerHTML = "";
-
-      if (filtered.length === 0) {
-        entriesContainer.innerHTML =
-          '<div class="message">No expressions found yet. Our dictionary collection is growing!</div>';
-        return;
+      if (entry.pronunciation) {
+        const pronunciation = document.createElement("div");
+        pronunciation.className = "pronunciation";
+        pronunciation.textContent = entry.pronunciation;
+        card.appendChild(pronunciation);
       }
 
-      filtered.forEach(entry => {
-        const card = document.createElement("article");
-        card.className = "entry";
+      const definition = document.createElement("p");
+      definition.className = "definition";
+      definition.textContent = entry.definition || "";
+      card.appendChild(definition);
 
-        const heading = document.createElement("h3");
-        heading.textContent = entry.term || "Untitled";
-
-        const definition = document.createElement("p");
-        definition.textContent = entry.definition || "";
-
+      if (entry.context) {
         const context = document.createElement("p");
-        context.textContent = entry.context || "";
+        context.className = "context";
+        context.textContent = entry.context;
+        card.appendChild(context);
+      }
 
-        const status = document.createElement("small");
-        status.textContent =
-          "Status: " + (entry.status || "Unclassified");
+      if (Array.isArray(entry.examples) && entry.examples.length) {
+        const exampleTitle = document.createElement("div");
+        exampleTitle.className = "example-title";
+        exampleTitle.textContent = "Examples";
+        card.appendChild(exampleTitle);
 
-        card.append(heading, definition, context, status);
+        const list = document.createElement("ul");
+        list.className = "examples";
 
-        entriesContainer.appendChild(card);
+        entry.examples.forEach(example => {
+          const item = document.createElement("li");
+          item.textContent = example;
+          list.appendChild(item);
+        });
+
+        card.appendChild(list);
+      }
+
+      const tags = document.createElement("div");
+      tags.className = "tags";
+
+      [
+        ...(entry.generation || []),
+        ...(entry.usageCategories || []),
+        ...(entry.regions || []),
+        entry.status
+      ].filter(Boolean).forEach(value => {
+        tags.appendChild(makeTag(value));
       });
-    }
 
-    function selectRegion(region) {
-      activeRegion = region;
+      card.appendChild(tags);
+      entriesContainer.appendChild(card);
+    });
+  }
 
-      filterButtons.forEach(button => {
-        button.classList.toggle(
-          "active",
-          button.dataset.region === region
-        );
-      });
+  function applyFilters() {
+    const query = searchInput.value.trim().toLowerCase();
+    const generation = generationFilter.value;
+    const usage = usageFilter.value;
+    const status = statusFilter.value;
 
-      renderEntries();
+    const filtered = allEntries.filter(entry => {
+      const searchable = [
+        entry.term,
+        entry.definition,
+        entry.context,
+        ...(entry.synonyms || []),
+        ...(entry.examples || [])
+      ].join(" ").toLowerCase();
 
-      document.getElementById("dictionary")
-        .scrollIntoView({ behavior: "smooth" });
-    }
+      const matchesSearch = !query || searchable.includes(query);
 
-    searchButton.addEventListener("click", renderEntries);
+      const matchesGeneration =
+        !generation || (entry.generation || []).includes(generation);
 
-    searchInput.addEventListener("input", renderEntries);
+      const matchesUsage =
+        !usage || (entry.usageCategories || []).includes(usage);
 
-    filterButtons.forEach(button => {
-      button.addEventListener("click", () => {
-        selectRegion(button.dataset.region);
-      });
+      const matchesRegion =
+        !selectedRegion ||
+        (entry.regions || []).some(region =>
+          region.toLowerCase() === selectedRegion.toLowerCase()
+        ) ||
+        (selectedRegion === "Africa" &&
+          (entry.regions || []).some(region =>
+            ["Ghana", "West Africa", "East Africa", "North Africa", "Southern Africa", "Central Africa"].includes(region)
+          )) ||
+        (selectedRegion === "Global" &&
+          (entry.regions || []).includes("Global"));
+
+      const matchesStatus = !status || entry.status === status;
+
+      return matchesSearch &&
+        matchesGeneration &&
+        matchesUsage &&
+        matchesRegion &&
+        matchesStatus;
     });
 
-    categories.forEach(category => {
-      category.addEventListener("click", () => {
-        selectRegion(category.dataset.category);
-      });
-    });
+    renderEntries(filtered);
+  }
 
-    loadDictionary();
-  </script>
+  async function loadDictionary() {
+    try {
+      const response = await fetch("./data/entries.json");
+
+      if (!response.ok) {
+        throw new Error("Dictionary data could not be loaded.");
+      }
+
+      const data = await response.json();
+      allEntries = Array.isArray(data.entries) ? data.entries : [];
+
+      applyFilters();
+    } catch (error) {
+      entriesContainer.replaceChildren();
+
+      const message = document.createElement("div");
+      message.className = "message";
+      message.textContent =
+        "The dictionary could not load its data. Please check the data file and hosting configuration.";
+
+      entriesContainer.appendChild(message);
+      resultCount.textContent = "Unavailable";
+    }
+  }
+
+  searchInput.addEventListener("input", applyFilters);
+  generationFilter.addEventListener("change", applyFilters);
+  usageFilter.addEventListener("change", applyFilters);
+  statusFilter.addEventListener("change", applyFilters);
+
+  document.getElementById("searchButton").addEventListener("click", applyFilters);
+
+  document.querySelectorAll(".region-card").forEach(button => {
+    button.addEventListener("click", () => {
+      const region = button.dataset.region;
+
+      selectedRegion = selectedRegion === region ? "" : region;
+
+      document.querySelectorAll(".region-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.region === selectedRegion);
+      });
+
+      applyFilters();
+    });
+  });
+
+  loadDictionary();
+</script>
 
 </body>
 </html>
