@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GENZ Dictionary Entry",
+  "description": "Standard structure for every dictionary entry.",
+  "type": "object",
+  "required": [
+    "id",
+    "term",
+    "definition",
+    "examples",
+    "regions",
+    "status",
+    "lastReviewed"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "term": {
+      "type": "string"
+    },
+    "pronunciation": {
+      "type": ["string", "null"]
+    },
+    "definition": {
+      "type": "string"
+    },
+    "context": {
+      "type": "string"
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "synonyms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "generation": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": ["string", "null"]
+        },
+        "confidence": {
+          "enum": ["verified", "reported", "uncertain", "unknown"]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": ["emerging", "popular", "fading", "outdated", "regional", "uncertain"]
+    },
+    "lastReviewed": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}
