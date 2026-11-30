@@ -4,8 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F7F7F4">
+
+  <meta name="theme-color" content="#B58A3B">
   <meta name="description" content="Explore global slang, Gen Z language and cultural expressions from Ghana, Africa and around the world.">
+
+  <link rel="manifest" href="./manifest.json">
+
   <title>GENZ Dictionary | Language & Culture</title>
 
   <style>
@@ -324,7 +328,9 @@
 
   <section class="hero">
     <div class="eyebrow">A Global Language & Culture Guide</div>
+
     <h1>Understand the language of a generation.</h1>
+
     <p>
       Discover slang, expressions and cultural meanings
       from Ghana, Africa and around the world.
@@ -337,6 +343,7 @@
         placeholder="Search a word or expression..."
         aria-label="Search dictionary"
       >
+
       <button class="search-button" id="searchButton">
         Search
       </button>
@@ -361,6 +368,7 @@
 
       <div class="filter-group">
         <label for="generationFilter">GENERATION</label>
+
         <select id="generationFilter">
           <option value="">All generations</option>
           <option value="gen-alpha">Gen Alpha</option>
@@ -375,6 +383,7 @@
 
       <div class="filter-group">
         <label for="usageFilter">USAGE</label>
+
         <select id="usageFilter">
           <option value="">All usage types</option>
           <option value="informal">Informal</option>
@@ -386,6 +395,7 @@
 
       <div class="filter-group">
         <label for="statusFilter">TREND STATUS</label>
+
         <select id="statusFilter">
           <option value="">All statuses</option>
           <option value="emerging">Emerging</option>
@@ -414,9 +424,13 @@
 </main>
 
 <footer>
-  <strong>GENZ Dictionary</strong><br>
+  <strong>GENZ Dictionary</strong>
+  <br>
+
   A global slang, language and cultural intelligence dictionary.
+
   <br><br>
+
   Language evolves. Understanding grows.
 </footer>
 
@@ -433,8 +447,10 @@
 
   function makeTag(value) {
     const tag = document.createElement("span");
+
     tag.className = "tag";
     tag.textContent = String(value).replaceAll("-", " ");
+
     return tag;
   }
 
@@ -446,8 +462,11 @@
 
     if (entries.length === 0) {
       const empty = document.createElement("div");
+
       empty.className = "empty";
-      empty.textContent = "No matching expressions found. Try another search or filter.";
+      empty.textContent =
+        "No matching expressions found. Try another search or filter.";
+
       entriesContainer.appendChild(empty);
       return;
     }
@@ -462,27 +481,35 @@
 
       if (entry.pronunciation) {
         const pronunciation = document.createElement("div");
+
         pronunciation.className = "pronunciation";
         pronunciation.textContent = entry.pronunciation;
+
         card.appendChild(pronunciation);
       }
 
       const definition = document.createElement("p");
+
       definition.className = "definition";
       definition.textContent = entry.definition || "";
+
       card.appendChild(definition);
 
       if (entry.context) {
         const context = document.createElement("p");
+
         context.className = "context";
         context.textContent = entry.context;
+
         card.appendChild(context);
       }
 
       if (Array.isArray(entry.examples) && entry.examples.length) {
         const exampleTitle = document.createElement("div");
+
         exampleTitle.className = "example-title";
         exampleTitle.textContent = "Examples";
+
         card.appendChild(exampleTitle);
 
         const list = document.createElement("ul");
@@ -490,6 +517,7 @@
 
         entry.examples.forEach(example => {
           const item = document.createElement("li");
+
           item.textContent = example;
           list.appendChild(item);
         });
@@ -529,27 +557,42 @@
         ...(entry.examples || [])
       ].join(" ").toLowerCase();
 
-      const matchesSearch = !query || searchable.includes(query);
+      const matchesSearch =
+        !query || searchable.includes(query);
 
       const matchesGeneration =
-        !generation || (entry.generation || []).includes(generation);
+        !generation ||
+        (entry.generation || []).includes(generation);
 
       const matchesUsage =
-        !usage || (entry.usageCategories || []).includes(usage);
+        !usage ||
+        (entry.usageCategories || []).includes(usage);
 
       const matchesRegion =
         !selectedRegion ||
         (entry.regions || []).some(region =>
           region.toLowerCase() === selectedRegion.toLowerCase()
         ) ||
-        (selectedRegion === "Africa" &&
+        (
+          selectedRegion === "Africa" &&
           (entry.regions || []).some(region =>
-            ["Ghana", "West Africa", "East Africa", "North Africa", "Southern Africa", "Central Africa"].includes(region)
-          )) ||
-        (selectedRegion === "Global" &&
-          (entry.regions || []).includes("Global"));
+            [
+              "Ghana",
+              "West Africa",
+              "East Africa",
+              "North Africa",
+              "Southern Africa",
+              "Central Africa"
+            ].includes(region)
+          )
+        ) ||
+        (
+          selectedRegion === "Global" &&
+          (entry.regions || []).includes("Global")
+        );
 
-      const matchesStatus = !status || entry.status === status;
+      const matchesStatus =
+        !status || entry.status === status;
 
       return matchesSearch &&
         matchesGeneration &&
@@ -570,18 +613,24 @@
       }
 
       const data = await response.json();
-      allEntries = Array.isArray(data.entries) ? data.entries : [];
+
+      allEntries = Array.isArray(data.entries)
+        ? data.entries
+        : [];
 
       applyFilters();
+
     } catch (error) {
       entriesContainer.replaceChildren();
 
       const message = document.createElement("div");
+
       message.className = "message";
       message.textContent =
         "The dictionary could not load its data. Please check the data file and hosting configuration.";
 
       entriesContainer.appendChild(message);
+
       resultCount.textContent = "Unavailable";
     }
   }
@@ -591,16 +640,22 @@
   usageFilter.addEventListener("change", applyFilters);
   statusFilter.addEventListener("change", applyFilters);
 
-  document.getElementById("searchButton").addEventListener("click", applyFilters);
+  document
+    .getElementById("searchButton")
+    .addEventListener("click", applyFilters);
 
   document.querySelectorAll(".region-card").forEach(button => {
     button.addEventListener("click", () => {
       const region = button.dataset.region;
 
-      selectedRegion = selectedRegion === region ? "" : region;
+      selectedRegion =
+        selectedRegion === region ? "" : region;
 
       document.querySelectorAll(".region-card").forEach(card => {
-        card.classList.toggle("active", card.dataset.region === selectedRegion);
+        card.classList.toggle(
+          "active",
+          card.dataset.region === selectedRegion
+        );
       });
 
       applyFilters();
@@ -608,6 +663,19 @@
   });
 
   loadDictionary();
+</script>
+
+<!-- Register the offline service worker -->
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./service-worker.js")
+        .catch(error => {
+          console.error("App setup failed:", error);
+        });
+    });
+  }
 </script>
 
 </body>
