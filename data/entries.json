@@ -2,7 +2,7 @@
 {
   "dictionary": {
     "name": "GENZ Dictionary",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "A global slang, language and cultural intelligence dictionary."
   },
   "entries": [
@@ -77,6 +77,190 @@
       },
       "status": "regional",
       "lastReviewed": "2026-11-30"
+    },
+    {
+      "id": "GH-003",
+      "term": "Ɛte sɛn?",
+      "pronunciation": "eh-teh SEN",
+      "definition": "A Twi greeting meaning 'How is it?' or 'How are you?'",
+      "context": "An established Akan/Twi greeting used in everyday conversation. It is not exclusive to Gen Z.",
+      "examples": [
+        "Ɛte sɛn?",
+        "Ɛte sɛn? Me ho yɛ.",
+        "Ɛte sɛn, Charley?"
+      ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
+      "regions": [
+        "Ghana",
+        "West Africa"
+      ],
+      "origin": {
+        "description": "An Akan/Twi expression. The sources document its greeting meaning and usage.",
+        "confidence": "reported",
+        "sources": [
+          "https://www.timeout.com/accra/things-to-do/a-guide-to-ghanaian-slang-dialect",
+          "https://www.ciee.org/go-abroad/high-school-study-abroad/summer/blog/basic-twi-going-out-and-about-ghana"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-01"
+    },
+    {
+      "id": "GH-004",
+      "term": "Hot",
+      "definition": "In a Ghanaian informal expression, being 'hot' can mean being under pressure or experiencing difficulty.",
+      "context": "A Ghanaian English usage that differs from the ordinary meaning of hot as a temperature.",
+      "examples": [
+        "Chale, I'm hot!",
+        "I'm hot because of the deadline."
+      ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
+      "regions": [
+        "Ghana",
+        "West Africa"
+      ],
+      "origin": {
+        "description": "This pressure-related meaning is documented in descriptions of Ghanaian slang and Accra speech. Its deeper history is not established here.",
+        "confidence": "reported",
+        "sources": [
+          "https://www.timeout.com/accra/things-to-do/a-guide-to-ghanaian-slang-dialect",
+          "https://discovery.ucl.ac.uk/id/eprint/10067191/15/Destree_10067191_thesis_revised.pdf"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-01"
+    },
+    {
+      "id": "ZA-001",
+      "term": "Yebo",
+      "pronunciation": "YEH-boh",
+      "definition": "An isiZulu word meaning 'yes'. It can also express agreement or acknowledgement.",
+      "context": "Used in isiZulu and in colloquial South African speech. It is not exclusive to Gen Z.",
+      "examples": [
+        "Yebo, that's correct.",
+        "Yebo! I agree."
+      ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
+      "regions": [
+        "South Africa",
+        "Southern Africa"
+      ],
+      "origin": {
+        "description": "The Dictionary of South African English identifies its origin as isiZulu and records its use as a general term of assent.",
+        "confidence": "verified",
+        "sources": [
+          "https://dsae.co.za/entry/yebo/e07960"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-01"
+    },
+    {
+      "id": "EA-001",
+      "term": "Poa",
+      "pronunciation": "POH-ah",
+      "definition": "A Swahili word meaning cool, calm or recovered, depending on context.",
+      "context": "Used in Swahili-speaking communities in East Africa. Its exact conversational meaning depends on the sentence.",
+      "examples": [
+        "Poa!",
+        "Kaa poa.",
+        "Maji yamepoa."
+      ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
+      "regions": [
+        "East Africa",
+        "Kenya",
+        "Tanzania"
+      ],
+      "origin": {
+        "description": "Recorded in the University of Dar es Salaam's TUKI Swahili dictionary with meanings including cool, calm and recover.",
+        "confidence": "verified",
+        "sources": [
+          "https://swahili-dictionary.com/swahili-english/poa_poa",
+          "https://swahili-dictionary.com/english-swahili/cool_cool"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-01"
+    },
+    {
+      "id": "GL-001",
+      "term": "No cap",
+      "definition": "An informal expression meaning 'no lie', 'for real' or 'I'm being honest'. It is used to emphasize that a statement is genuine.",
+      "context": "Associated with African American English and hip-hop culture before becoming widely used in internet and youth language. It was not invented by Gen Z.",
+      "examples": [
+        "That was the best performance, no cap.",
+        "I'm serious, no cap."
+      ],
+      "generation": [
+        "multi-generational"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "origin": {
+        "description": "The expression is associated with African American English. The related slang use of 'cap' meaning to lie or exaggerate predates its widespread internet use.",
+        "confidence": "reported",
+        "sources": [
+          "https://www.merriam-webster.com/slang/no-cap",
+          "https://www.dictionary.com/culture/slang/no-cap"
+        ]
+      },
+      "status": "uncertain",
+      "lastReviewed": "2026-12-01"
+    },
+    {
+      "id": "GL-002",
+      "term": "Rizz",
+      "pronunciation": "RIZ",
+      "definition": "Informal slang for style, charm or the ability to attract someone's interest through personality and confidence.",
+      "context": "Associated particularly with Gen Z and internet culture. It became widely known online in the early 2020s.",
+      "examples": [
+        "That speaker has rizz.",
+        "His confidence and charm gave him rizz."
+      ],
+      "generation": [
+        "gen-z"
+      ],
+      "usageCategories": [
+        "informal"
+      ],
+      "regions": [
+        "Global"
+      ],
+      "origin": {
+        "description": "Oxford University Press describes it as likely shortened from the middle of 'charisma'. Kai Cenat is widely credited with popularizing the term online in 2022, not necessarily inventing it.",
+        "confidence": "reported",
+        "sources": [
+          "https://corp.oup.com/news/rizz-crowned-oxford-word-of-the-year-2023/",
+          "https://www.dictionary.com/browse/rizz"
+        ]
+      },
+      "status": "uncertain",
+      "lastReviewed": "2026-12-01"
     }
   ]
 }
