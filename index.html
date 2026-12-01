@@ -23,9 +23,7 @@
       --border: #E8E4DA;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -57,9 +55,7 @@
       letter-spacing: 1px;
     }
 
-    .brand span {
-      color: var(--gold);
-    }
+    .brand span { color: var(--gold); }
 
     .nav-note {
       color: var(--muted);
@@ -105,9 +101,8 @@
       gap: 10px;
     }
 
-    input, select, button {
-      font: inherit;
-    }
+    input, select, button { font: inherit; }
+    button { cursor: pointer; }
 
     .search-area input {
       flex: 1;
@@ -119,21 +114,24 @@
       outline-color: var(--gold);
     }
 
-    button {
-      cursor: pointer;
-    }
-
-    .search-button {
-      padding: 14px 20px;
+    .search-button, .clear-button {
+      padding: 12px 18px;
       border: 0;
       border-radius: 8px;
-      background: var(--gold);
-      color: white;
       font-weight: bold;
     }
 
-    .search-button:hover {
-      background: var(--gold-dark);
+    .search-button {
+      background: var(--gold);
+      color: white;
+    }
+
+    .search-button:hover { background: var(--gold-dark); }
+
+    .clear-button {
+      background: #F1EEE7;
+      color: var(--dark);
+      border: 1px solid var(--border);
     }
 
     .section-title {
@@ -154,7 +152,6 @@
       background: var(--white);
       color: var(--dark);
       font-weight: bold;
-      text-align: center;
     }
 
     .region-card:hover,
@@ -186,6 +183,12 @@
       border-radius: 7px;
       background: var(--white);
       color: var(--dark);
+    }
+
+    .filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin: 12px 0 25px;
     }
 
     .results-heading {
@@ -229,16 +232,14 @@
       font-size: 13px;
     }
 
-    .definition {
-      margin: 14px 0;
-    }
+    .definition { margin: 14px 0; }
 
-    .context {
+    .context, .origin {
       color: var(--muted);
       font-size: 14px;
     }
 
-    .example-title {
+    .example-title, .origin-title {
       margin: 15px 0 5px;
       font-size: 13px;
       font-weight: bold;
@@ -272,6 +273,7 @@
       background: var(--white);
       color: var(--muted);
       text-align: center;
+      grid-column: 1 / -1;
     }
 
     footer {
@@ -283,34 +285,21 @@
       font-size: 13px;
     }
 
-    footer strong {
-      color: var(--gold-dark);
+    footer strong { color: var(--gold-dark); }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
     }
 
     @media (max-width: 650px) {
-      main {
-        padding-top: 25px;
-      }
-
-      .regions {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .filters {
-        grid-template-columns: 1fr;
-      }
-
-      .entries {
-        grid-template-columns: 1fr;
-      }
-
-      .search-area {
-        flex-direction: column;
-      }
-
-      .search-button {
-        width: 100%;
-      }
+      main { padding-top: 25px; }
+      .regions { grid-template-columns: repeat(2, 1fr); }
+      .filters { grid-template-columns: 1fr; }
+      .entries { grid-template-columns: 1fr; }
+      .search-area { flex-direction: column; }
+      .search-button { width: 100%; }
+      .nav { align-items: flex-start; flex-direction: column; }
     }
   </style>
 </head>
@@ -340,7 +329,7 @@
       <input
         id="searchInput"
         type="search"
-        placeholder="Search a word or expression..."
+        placeholder="Search words, meanings, origins..."
         aria-label="Search dictionary"
       >
 
@@ -354,10 +343,10 @@
     <h2 class="section-title">Explore regions</h2>
 
     <div class="regions">
-      <button class="region-card" data-region="Ghana">Ghana</button>
-      <button class="region-card" data-region="Africa">Africa</button>
-      <button class="region-card" data-region="West Africa">West Africa</button>
-      <button class="region-card" data-region="Global">Global</button>
+      <button class="region-card" data-region="Ghana" aria-pressed="false">Ghana</button>
+      <button class="region-card" data-region="Africa" aria-pressed="false">Africa</button>
+      <button class="region-card" data-region="West Africa" aria-pressed="false">West Africa</button>
+      <button class="region-card" data-region="Global" aria-pressed="false">Global</button>
     </div>
   </section>
 
@@ -365,10 +354,8 @@
     <h2 class="section-title">Explore classifications</h2>
 
     <div class="filters">
-
       <div class="filter-group">
         <label for="generationFilter">GENERATION</label>
-
         <select id="generationFilter">
           <option value="">All generations</option>
           <option value="gen-alpha">Gen Alpha</option>
@@ -383,7 +370,6 @@
 
       <div class="filter-group">
         <label for="usageFilter">USAGE</label>
-
         <select id="usageFilter">
           <option value="">All usage types</option>
           <option value="informal">Informal</option>
@@ -395,7 +381,6 @@
 
       <div class="filter-group">
         <label for="statusFilter">TREND STATUS</label>
-
         <select id="statusFilter">
           <option value="">All statuses</option>
           <option value="emerging">Emerging</option>
@@ -406,7 +391,10 @@
           <option value="uncertain">Uncertain</option>
         </select>
       </div>
+    </div>
 
+    <div class="filter-actions">
+      <button class="clear-button" id="clearButton">Clear all filters</button>
     </div>
   </section>
 
@@ -426,11 +414,8 @@
 <footer>
   <strong>GENZ Dictionary</strong>
   <br>
-
   A global slang, language and cultural intelligence dictionary.
-
   <br><br>
-
   Language evolves. Understanding grows.
 </footer>
 
@@ -445,12 +430,14 @@
   const statusFilter = document.getElementById("statusFilter");
   const resultCount = document.getElementById("resultCount");
 
+  function normalise(value) {
+    return String(value ?? "").trim().toLowerCase();
+  }
+
   function makeTag(value) {
     const tag = document.createElement("span");
-
     tag.className = "tag";
     tag.textContent = String(value).replaceAll("-", " ");
-
     return tag;
   }
 
@@ -462,11 +449,9 @@
 
     if (entries.length === 0) {
       const empty = document.createElement("div");
-
       empty.className = "empty";
       empty.textContent =
-        "No matching expressions found. Try another search or filter.";
-
+        "No matching expressions found. Try another search or clear your filters.";
       entriesContainer.appendChild(empty);
       return;
     }
@@ -481,48 +466,59 @@
 
       if (entry.pronunciation) {
         const pronunciation = document.createElement("div");
-
         pronunciation.className = "pronunciation";
         pronunciation.textContent = entry.pronunciation;
-
         card.appendChild(pronunciation);
       }
 
       const definition = document.createElement("p");
-
       definition.className = "definition";
       definition.textContent = entry.definition || "";
-
       card.appendChild(definition);
 
       if (entry.context) {
         const context = document.createElement("p");
-
         context.className = "context";
         context.textContent = entry.context;
-
         card.appendChild(context);
       }
 
       if (Array.isArray(entry.examples) && entry.examples.length) {
-        const exampleTitle = document.createElement("div");
-
-        exampleTitle.className = "example-title";
-        exampleTitle.textContent = "Examples";
-
-        card.appendChild(exampleTitle);
+        const heading = document.createElement("div");
+        heading.className = "example-title";
+        heading.textContent = "Examples";
+        card.appendChild(heading);
 
         const list = document.createElement("ul");
         list.className = "examples";
 
         entry.examples.forEach(example => {
           const item = document.createElement("li");
-
           item.textContent = example;
           list.appendChild(item);
         });
 
         card.appendChild(list);
+      }
+
+      if (entry.origin) {
+        const originTitle = document.createElement("div");
+        originTitle.className = "origin-title";
+        originTitle.textContent = "Origin information";
+        card.appendChild(originTitle);
+
+        const origin = document.createElement("p");
+        origin.className = "origin";
+        origin.textContent = entry.origin.description || "No origin details available.";
+        card.appendChild(origin);
+
+        if (entry.origin.confidence) {
+          const confidence = document.createElement("p");
+          confidence.className = "origin";
+          confidence.textContent =
+            "Origin confidence: " + entry.origin.confidence;
+          card.appendChild(confidence);
+        }
       }
 
       const tags = document.createElement("div");
@@ -543,7 +539,7 @@
   }
 
   function applyFilters() {
-    const query = searchInput.value.trim().toLowerCase();
+    const query = normalise(searchInput.value);
     const generation = generationFilter.value;
     const usage = usageFilter.value;
     const status = statusFilter.value;
@@ -553,43 +549,42 @@
         entry.term,
         entry.definition,
         entry.context,
+        entry.pronunciation,
+        entry.origin?.description,
+        entry.origin?.confidence,
         ...(entry.synonyms || []),
-        ...(entry.examples || [])
-      ].join(" ").toLowerCase();
+        ...(entry.examples || []),
+        ...(entry.regions || [])
+      ].join(" ");
 
       const matchesSearch =
-        !query || searchable.includes(query);
+        !query || normalise(searchable).includes(query);
 
       const matchesGeneration =
-        !generation ||
-        (entry.generation || []).includes(generation);
+        !generation || (entry.generation || []).includes(generation);
 
       const matchesUsage =
-        !usage ||
-        (entry.usageCategories || []).includes(usage);
+        !usage || (entry.usageCategories || []).includes(usage);
 
-      const matchesRegion =
-        !selectedRegion ||
-        (entry.regions || []).some(region =>
-          region.toLowerCase() === selectedRegion.toLowerCase()
-        ) ||
-        (
-          selectedRegion === "Africa" &&
-          (entry.regions || []).some(region =>
-            [
-              "Ghana",
-              "West Africa",
-              "East Africa",
-              "North Africa",
-              "Southern Africa",
-              "Central Africa"
-            ].includes(region)
-          )
-        ) ||
-        (
-          selectedRegion === "Global" &&
-          (entry.regions || []).includes("Global")
+      const regions = (entry.regions || []).map(normalise);
+
+      let matchesRegion = true;
+
+      if (selectedRegion === "Africa") {
+        matchesRegion = regions.some(region =>
+          [
+            "africa",
+            "ghana",
+            "west africa",
+            "east africa",
+            "north africa",
+            "southern africa",
+            "central africa"
+          ].includes(region)
         );
+      } else if (selectedRegion) {
+        matchesRegion = regions.includes(normalise(selectedRegion));
+      }
 
       const matchesStatus =
         !status || entry.status === status;
@@ -601,7 +596,26 @@
         matchesStatus;
     });
 
+    filtered.sort((a, b) =>
+      normalise(a.term).localeCompare(normalise(b.term))
+    );
+
     renderEntries(filtered);
+  }
+
+  function clearFilters() {
+    searchInput.value = "";
+    generationFilter.value = "";
+    usageFilter.value = "";
+    statusFilter.value = "";
+    selectedRegion = "";
+
+    document.querySelectorAll(".region-card").forEach(button => {
+      button.classList.remove("active");
+      button.setAttribute("aria-pressed", "false");
+    });
+
+    applyFilters();
   }
 
   async function loadDictionary() {
@@ -614,23 +628,24 @@
 
       const data = await response.json();
 
-      allEntries = Array.isArray(data.entries)
-        ? data.entries
-        : [];
+      if (!data || !Array.isArray(data.entries)) {
+        throw new Error("Dictionary data has an invalid structure.");
+      }
 
+      allEntries = data.entries;
       applyFilters();
 
     } catch (error) {
+      console.error("Dictionary loading error:", error);
+
       entriesContainer.replaceChildren();
 
       const message = document.createElement("div");
-
       message.className = "message";
       message.textContent =
-        "The dictionary could not load its data. Please check the data file and hosting configuration.";
+        "The dictionary could not load. Please check the data file and hosting configuration.";
 
       entriesContainer.appendChild(message);
-
       resultCount.textContent = "Unavailable";
     }
   }
@@ -640,9 +655,11 @@
   usageFilter.addEventListener("change", applyFilters);
   statusFilter.addEventListener("change", applyFilters);
 
-  document
-    .getElementById("searchButton")
+  document.getElementById("searchButton")
     .addEventListener("click", applyFilters);
+
+  document.getElementById("clearButton")
+    .addEventListener("click", clearFilters);
 
   document.querySelectorAll(".region-card").forEach(button => {
     button.addEventListener("click", () => {
@@ -652,10 +669,9 @@
         selectedRegion === region ? "" : region;
 
       document.querySelectorAll(".region-card").forEach(card => {
-        card.classList.toggle(
-          "active",
-          card.dataset.region === selectedRegion
-        );
+        const active = card.dataset.region === selectedRegion;
+        card.classList.toggle("active", active);
+        card.setAttribute("aria-pressed", String(active));
       });
 
       applyFilters();
@@ -663,10 +679,7 @@
   });
 
   loadDictionary();
-</script>
 
-<!-- Register the offline service worker -->
-<script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker
