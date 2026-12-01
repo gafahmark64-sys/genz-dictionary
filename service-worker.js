@@ -1,20 +1,19 @@
 
-const CACHE_NAME = "genz-dictionary-v1";
+const CACHE_NAME = "genz-dictionary-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./data/entries.json"
+  "./data/entries.json",
+  "./icons/icon-192-1.png",
+  "./icons/icon-512-1.png"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(APP_FILES)
-    )
+    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
   );
-
   self.skipWaiting();
 });
 
@@ -23,7 +22,10 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("genz-dictionary-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       )
     )
@@ -56,9 +58,9 @@ self.addEventListener("fetch", event => {
         if (response.ok) {
           const copy = response.clone();
 
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, copy);
-          });
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put(event.request, copy)
+          );
         }
 
         return response;
