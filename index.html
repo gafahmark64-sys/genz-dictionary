@@ -21,9 +21,7 @@
       --soft: #F5F1E8;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -33,13 +31,8 @@
       line-height: 1.6;
     }
 
-    button, input, select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
 
     header {
       background: var(--white);
@@ -62,9 +55,7 @@
       letter-spacing: 1px;
     }
 
-    .brand span {
-      color: var(--gold);
-    }
+    .brand span { color: var(--gold); }
 
     .connection {
       font-size: 12px;
@@ -133,9 +124,7 @@
       font-weight: bold;
     }
 
-    .primary-button:hover {
-      background: var(--gold-dark);
-    }
+    .primary-button:hover { background: var(--gold-dark); }
 
     .secondary-button {
       padding: 10px 14px;
@@ -292,9 +281,7 @@
       font-size: 13px;
     }
 
-    .definition {
-      margin: 12px 0;
-    }
+    .definition { margin: 12px 0; }
 
     .context, .origin, .entry-meta {
       color: var(--muted);
@@ -337,9 +324,7 @@
       text-align: center;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     .clear-row {
       display: flex;
@@ -356,9 +341,7 @@
       font-size: 12px;
     }
 
-    footer strong {
-      color: var(--gold-dark);
-    }
+    footer strong { color: var(--gold-dark); }
 
     button:focus-visible,
     input:focus-visible,
@@ -373,21 +356,13 @@
         flex-direction: column;
       }
 
-      .search-box {
-        flex-direction: column;
-      }
+      .search-box { flex-direction: column; }
 
-      .search-box .primary-button {
-        width: 100%;
-      }
+      .search-box .primary-button { width: 100%; }
 
-      .filters {
-        grid-template-columns: 1fr;
-      }
+      .filters { grid-template-columns: 1fr; }
 
-      .page-top h1 {
-        font-size: 23px;
-      }
+      .page-top h1 { font-size: 23px; }
     }
   </style>
 </head>
@@ -443,7 +418,6 @@
     </div>
 
   </section>
-
 
   <!-- CATEGORY AND SEARCH RESULTS VIEW -->
   <section id="categoryView" class="hidden">
@@ -619,6 +593,13 @@
       value: "Global"
     },
     {
+      id: "internet-culture",
+      name: "Internet Culture & Digital Language",
+      description: "Internet slang, viral expressions, memes, digital communication and emerging online vocabulary.",
+      type: "language",
+      value: "internet-culture"
+    },
+    {
       id: "formal",
       name: "Formal & Professional",
       description: "Formal, official, academic and workplace language.",
@@ -671,6 +652,10 @@
 
     if (category.type === "usage") {
       return includesTag(entry.usageCategories, category.value);
+    }
+
+    if (category.type === "language") {
+      return includesTag(entry.languageCategories, category.value);
     }
 
     if (category.type === "continent") {
