@@ -1,94 +1,114 @@
 
-const CACHE_NAME = "genz-dictionary-v3";
+"use strict";
 
-const APP_FILES = [
+const CACHE_NAME = "genz-dictionary-v1";
+const APP_SHELL = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./app.js",
   "./manifest.json",
   "./data/entries.json",
-  "./icons/icon-192-1.png",
-  "./icons/icon-512-1.png"
+  "./data/categories.json",
+  "./data/schema.json",
+  "./data/sources.json"
 ];
 
-self.addEventListener("install", event => {
+// Install: cache the application files.
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+      .catch((error) => {
+        console.error("GENZ Dictionary installation cache failed:", error);
+        throw error;
+      })
   );
-
-  self.skipWaiting();
 });
 
-self.addEventListener("activate", event => {
+// Activate: remove old application caches.
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith("genz-dictionary-") &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
+    caches.keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter((name) =>
+              name.startsWith("genz-dictionary-") &&
+              name !== CACHE_NAME
+            )
+            .map((name) => caches.delete(name))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+// Fetch: use cached files first, then try the network.
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
 
-  const url = new URL(event.request.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request).catch(() =>
-        caches.match("./index.html")
-      )
-    );
-
+  if (request.method !== "GET") {
     return;
   }
 
-  // Get the newest dictionary data while online.
-  // Use the saved copy when offline.
-  if (url.pathname.endsWith("/data/entries.json")) {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          if (response.ok) {
-            return caches.open(CACHE_NAME).then(cache =>
-              cache.put(event.request, response.clone())
-                .then(() => response)
-            );
-          }
+  const requestURL = new URL(request.url);
 
-          return response;
-        })
-        .catch(() => caches.match(event.request))
-    );
-
+  // Only handle requests from this website.
+  if (requestURL.origin !== self.location.origin) {
     return;
   }
 
-  // Other files use the cache-first approach.
+  // Do not cache browser navigation requests from other origins.
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(event.request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(event.request, copy)
-          );
+    caches.match(request)
+      .then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
         }
 
-        return response;
-      });
-    })
+        return fetch(request)
+          .then((networkResponse) => {
+            if (
+              networkResponse &&
+              networkResponse.ok &&
+              networkResponse.type === "basic"
+            ) {
+              const responseCopy = networkResponse.clone();
+
+              caches.open(CACHE_NAME)
+                .then((cache) => cache.put(request, responseCopy))
+                .catch((error) => {
+                  console.warn("Could not cache requested file:", error);
+                });
+            }
+
+            return networkResponse;
+          })
+          .catch(() => {
+            if (request.mode === "navigate") {
+              return caches.match("./index.html");
+            }
+
+            return new Response(
+              "This content is unavailable offline. Connect to the internet and try again.",
+              {
+                status: 503,
+                statusText: "Offline",
+                headers: {
+                  "Content-Type": "text/plain; charset=utf-8"
+                }
+              }
+            );
+          });
+      })
   );
+});
+
+// Allow the app to request an update when appropriate.
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.action === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
