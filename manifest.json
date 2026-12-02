@@ -1,31 +1,41 @@
 
 {
+  "id": "./",
   "name": "GENZ Dictionary",
-  "short_name": "GENZ Dictionary",
-  "description": "A global slang, language and cultural intelligence dictionary.",
+  "short_name": "GENZ",
+  "description": "A global slang, language and cultural intelligence dictionary. Explore everyday English, Gen Z and Gen Alpha expressions, African vocabulary, internet culture, professional language, grammar and more.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F7F4",
-  "theme_color": "#B58A3B",
+  "background_color": "#fffdf8",
+  "theme_color": "#b58a3b",
   "categories": [
     "education",
-    "reference",
-    "books"
+    "books",
+    "reference"
   ],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icons/icon-192-1.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512-1.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
