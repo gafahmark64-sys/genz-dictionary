@@ -2,7 +2,7 @@
 {
   "dictionary": {
     "name": "GENZ Dictionary",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "A global slang, language and cultural intelligence dictionary."
   },
   "entries": [
@@ -17,22 +17,10 @@
         "Ei, Charley! That was surprising.",
         "Charley, let's go."
       ],
-      "synonyms": [
-        "Chale",
-        "Charlie",
-        "Friend",
-        "Mate"
-      ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "Ghana",
-        "West Africa"
-      ],
+      "synonyms": ["Chale", "Charlie", "Friend", "Mate"],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["Ghana", "West Africa"],
       "origin": {
         "description": "Established in Ghanaian English and Pidgin. Its deeper origin is uncertain, with different proposed explanations.",
         "confidence": "uncertain",
@@ -54,20 +42,10 @@
         "Eii, I didn't expect that!",
         "Eii, this is surprising."
       ],
-      "synonyms": [
-        "Ei",
-        "Eyy"
-      ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "Ghana",
-        "West Africa"
-      ],
+      "synonyms": ["Ei", "Eyy"],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["Ghana", "West Africa"],
       "origin": {
         "description": "Its precise linguistic origin has not been established in the sources consulted.",
         "confidence": "unknown",
@@ -89,16 +67,9 @@
         "Ɛte sɛn? Me ho yɛ.",
         "Ɛte sɛn, Charley?"
       ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "Ghana",
-        "West Africa"
-      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["Ghana", "West Africa"],
       "origin": {
         "description": "An Akan/Twi expression. The sources document its greeting meaning and usage.",
         "confidence": "reported",
@@ -113,22 +84,16 @@
     {
       "id": "GH-004",
       "term": "Hot",
+      "pronunciation": "HOT",
       "definition": "In a Ghanaian informal expression, being 'hot' can mean being under pressure or experiencing difficulty.",
       "context": "A Ghanaian English usage that differs from the ordinary meaning of hot as a temperature.",
       "examples": [
         "Chale, I'm hot!",
         "I'm hot because of the deadline."
       ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "Ghana",
-        "West Africa"
-      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["Ghana", "West Africa"],
       "origin": {
         "description": "This pressure-related meaning is documented in descriptions of Ghanaian slang and Accra speech. Its deeper history is not established here.",
         "confidence": "reported",
@@ -138,7 +103,7 @@
         ]
       },
       "status": "regional",
-      "lastReviewed": "2026-12-01"
+      "lastReviewed": "2026-12-02"
     },
     {
       "id": "ZA-001",
@@ -150,16 +115,9 @@
         "Yebo, that's correct.",
         "Yebo! I agree."
       ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "South Africa",
-        "Southern Africa"
-      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["South Africa", "Southern Africa"],
       "origin": {
         "description": "The Dictionary of South African English identifies its origin as isiZulu and records its use as a general term of assent.",
         "confidence": "verified",
@@ -181,17 +139,9 @@
         "Kaa poa.",
         "Maji yamepoa."
       ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "East Africa",
-        "Kenya",
-        "Tanzania"
-      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["East Africa", "Kenya", "Tanzania"],
       "origin": {
         "description": "Recorded in the University of Dar es Salaam's TUKI Swahili dictionary with meanings including cool, calm and recover.",
         "confidence": "verified",
@@ -206,23 +156,18 @@
     {
       "id": "GL-001",
       "term": "No cap",
-      "definition": "An informal expression meaning 'no lie', 'for real' or 'I'm being honest'. It is used to emphasize that a statement is genuine.",
-      "context": "Associated with African American English and hip-hop culture before becoming widely used in internet and youth language. It was not invented by Gen Z.",
+      "pronunciation": "NOH KAP",
+      "definition": "An informal expression meaning 'no lie', 'for real' or 'I'm being honest'. It emphasizes that a statement is genuine.",
+      "context": "Associated with African American English and hip-hop culture before becoming widely used in internet and youth language.",
       "examples": [
         "That was the best performance, no cap.",
         "I'm serious, no cap."
       ],
-      "generation": [
-        "multi-generational"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "Global"
-      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal"],
+      "regions": ["Global"],
       "origin": {
-        "description": "The expression is associated with African American English. The related slang use of 'cap' meaning to lie or exaggerate predates its widespread internet use.",
+        "description": "Associated with African American English. The related slang use of 'cap' meaning to lie or exaggerate predates its widespread internet use.",
         "confidence": "reported",
         "sources": [
           "https://www.merriam-webster.com/slang/no-cap",
@@ -230,7 +175,7 @@
         ]
       },
       "status": "uncertain",
-      "lastReviewed": "2026-12-01"
+      "lastReviewed": "2026-12-02"
     },
     {
       "id": "GL-002",
@@ -242,15 +187,9 @@
         "That speaker has rizz.",
         "His confidence and charm gave him rizz."
       ],
-      "generation": [
-        "gen-z"
-      ],
-      "usageCategories": [
-        "informal"
-      ],
-      "regions": [
-        "Global"
-      ],
+      "generation": ["gen-z"],
+      "usageCategories": ["informal"],
+      "regions": ["Global"],
       "origin": {
         "description": "Oxford University Press describes it as likely shortened from the middle of 'charisma'. Kai Cenat is widely credited with popularizing the term online in 2022, not necessarily inventing it.",
         "confidence": "reported",
@@ -261,6 +200,102 @@
       },
       "status": "uncertain",
       "lastReviewed": "2026-12-01"
+    },
+    {
+      "id": "NG-001",
+      "term": "Wahala",
+      "pronunciation": "WAH-hah-lah",
+      "definition": "An informal expression meaning trouble, difficulty, problems or an inconvenient situation.",
+      "context": "Common in Nigerian Pidgin and Nigerian informal speech. Also understood in other West African communities.",
+      "examples": [
+        "No wahala, I will help you.",
+        "Wahala dey o! Something has gone wrong.",
+        "Why you dey give me wahala?"
+      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal", "regional"],
+      "regions": ["Nigeria", "West Africa"],
+      "origin": {
+        "description": "Established in Nigerian Pidgin. Its deeper borrowing history and linguistic influences require further verification.",
+        "confidence": "reported",
+        "sources": [
+          "https://www.britishcouncil.org/voices-magazine/nigerian-pidgin-words-phrases"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-02"
+    },
+    {
+      "id": "KE-001",
+      "term": "Sasa",
+      "pronunciation": "SAH-sah",
+      "definition": "A Swahili word meaning 'now'. In Kenyan informal conversation, it is also commonly used as a greeting meaning 'Hi', 'Hey' or 'What's up?'.",
+      "context": "Common in Kenyan Swahili and informal conversations. Its meaning depends on how it is used.",
+      "examples": [
+        "Sasa! Uko aje? (Hey! How are you?)",
+        "Sasa msee! (Hey, man!)",
+        "Nataka kutoka sasa. (I want to leave now.)"
+      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal", "greeting"],
+      "regions": ["Kenya", "East Africa"],
+      "origin": {
+        "description": "An established Swahili word meaning 'now', also used as an informal greeting.",
+        "confidence": "reported",
+        "sources": [
+          "https://www.sheng.co.ke/kamusi/index.php?word_id=875"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-02"
+    },
+    {
+      "id": "KE-002",
+      "term": "Niaje",
+      "pronunciation": "nee-AH-jeh",
+      "definition": "An informal Kenyan greeting meaning 'What's up?', 'How are you?' or 'How's it going?'.",
+      "context": "Common in Kenyan Sheng and informal urban conversations. Often used when greeting friends and peers.",
+      "examples": [
+        "Niaje? (What's up?)",
+        "Niaje msee? (How are you, man?)",
+        "Niaje wasee? (What's up, everyone?)"
+      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal", "greeting"],
+      "regions": ["Kenya", "East Africa"],
+      "origin": {
+        "description": "Documented as a Kenyan Sheng greeting. Its precise linguistic development requires further verification.",
+        "confidence": "reported",
+        "sources": [
+          "https://en.wiktionary.org/wiki/niaje"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-02"
+    },
+    {
+      "id": "KE-003",
+      "term": "Msee",
+      "pronunciation": "m-SEH",
+      "definition": "A Kenyan Sheng expression referring to a person, guy or man. Its plural form is 'wasee', referring to people or guys.",
+      "context": "Common in informal Kenyan urban speech and Sheng. Associated with the Swahili word 'mzee', although the Sheng usage differs.",
+      "examples": [
+        "Huyo msee ni rafiki yangu. (That guy is my friend.)",
+        "Niaje, msee? (What's up, man?)",
+        "Wasee wamefika. (The guys have arrived.)"
+      ],
+      "generation": ["multi-generational"],
+      "usageCategories": ["informal", "regional"],
+      "regions": ["Kenya", "East Africa"],
+      "origin": {
+        "description": "Associated with the Swahili word 'mzee', meaning an elder or older person. In Sheng, 'msee' has developed a casual meaning referring to a person or guy.",
+        "confidence": "reported",
+        "sources": [
+          "https://en.wiktionary.org/wiki/msee"
+        ]
+      },
+      "status": "regional",
+      "lastReviewed": "2026-12-02"
     }
   ]
 }
