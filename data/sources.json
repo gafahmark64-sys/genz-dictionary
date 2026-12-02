@@ -1,0 +1,246 @@
+
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-12-02",
+  "description": "Reference registry for researching and verifying GENZ Dictionary entries.",
+  "sourcePolicy": {
+    "accuracy": "Do not present an uncertain origin, definition or attribution as established fact.",
+    "attribution": "Record the original publisher or author whenever it can be identified.",
+    "regionalUsage": "Prefer sources and examples from the region where an expression is used.",
+    "multipleSources": "Use more than one independent source for important or disputed claims where possible.",
+    "copyright": "Write original definitions and examples. Do not copy dictionary definitions or substantial passages.",
+    "updates": "Recheck changing slang and internet expressions periodically."
+  },
+  "sources": [
+    {
+      "id": "SRC-001",
+      "name": "Oxford English Dictionary",
+      "publisher": "Oxford University Press",
+      "url": "https://www.oed.com/",
+      "type": "Historical dictionary",
+      "coverage": [
+        "Definitions",
+        "Word history",
+        "Etymology",
+        "Pronunciation"
+      ],
+      "notes": "Useful for researching historical development and documented word origins. Access to some material may require a subscription."
+    },
+    {
+      "id": "SRC-002",
+      "name": "Cambridge Dictionary",
+      "publisher": "Cambridge University Press & Assessment",
+      "url": "https://dictionary.cambridge.org/",
+      "type": "Learner dictionary",
+      "coverage": [
+        "Definitions",
+        "Pronunciation",
+        "Grammar",
+        "British English",
+        "American English",
+        "Examples"
+      ],
+      "notes": "Useful for clear definitions, pronunciation and learner-friendly explanations."
+    },
+    {
+      "id": "SRC-003",
+      "name": "Merriam-Webster",
+      "publisher": "Merriam-Webster",
+      "url": "https://www.merriam-webster.com/",
+      "type": "General dictionary",
+      "coverage": [
+        "Definitions",
+        "Usage",
+        "Word history",
+        "Pronunciation",
+        "Synonyms"
+      ],
+      "notes": "Useful for American English, usage explanations and word histories."
+    },
+    {
+      "id": "SRC-004",
+      "name": "Collins Dictionary",
+      "publisher": "HarperCollins",
+      "url": "https://www.collinsdictionary.com/",
+      "type": "General dictionary",
+      "coverage": [
+        "Definitions",
+        "British English",
+        "World Englishes",
+        "Usage",
+        "New words"
+      ],
+      "notes": "Useful for contemporary vocabulary and regional English."
+    },
+    {
+      "id": "SRC-005",
+      "name": "Dictionary.com",
+      "publisher": "Dictionary.com",
+      "url": "https://www.dictionary.com/",
+      "type": "General dictionary",
+      "coverage": [
+        "Definitions",
+        "Slang",
+        "Usage",
+        "Word origins"
+      ],
+      "notes": "A supplementary reference for contemporary English and informal vocabulary."
+    },
+    {
+      "id": "SRC-006",
+      "name": "Wiktionary",
+      "publisher": "Wikimedia Foundation",
+      "url": "https://en.wiktionary.org/",
+      "type": "Collaborative dictionary",
+      "coverage": [
+        "Definitions",
+        "Pronunciation",
+        "Etymology",
+        "Translations",
+        "Regional vocabulary"
+      ],
+      "notes": "A useful starting point for research, but important claims should be checked against independent reliable sources."
+    },
+    {
+      "id": "SRC-007",
+      "name": "Oxford Learner's Dictionaries",
+      "publisher": "Oxford University Press",
+      "url": "https://www.oxfordlearnersdictionaries.com/",
+      "type": "Learner dictionary",
+      "coverage": [
+        "Basic English",
+        "Intermediate English",
+        "Advanced English",
+        "Grammar",
+        "Pronunciation",
+        "Examples"
+      ],
+      "notes": "Useful for explanations designed for English learners."
+    },
+    {
+      "id": "SRC-008",
+      "name": "Cambridge English",
+      "publisher": "Cambridge University Press & Assessment",
+      "url": "https://www.cambridgeenglish.org/",
+      "type": "Language education reference",
+      "coverage": [
+        "Grammar",
+        "Vocabulary",
+        "Language learning",
+        "English proficiency"
+      ],
+      "notes": "Useful for language-learning guidance and vocabulary development."
+    },
+    {
+      "id": "SRC-009",
+      "name": "Glosbe",
+      "publisher": "Glosbe",
+      "url": "https://glosbe.com/",
+      "type": "Multilingual dictionary",
+      "coverage": [
+        "Translations",
+        "African languages",
+        "Regional expressions",
+        "Usage examples"
+      ],
+      "notes": "Use as a supplementary translation reference. Verify important translations with knowledgeable speakers or authoritative language resources."
+    },
+    {
+      "id": "SRC-010",
+      "name": "African Storybook",
+      "publisher": "African Storybook",
+      "url": "https://www.africanstorybook.org/",
+      "type": "African language and literacy resource",
+      "coverage": [
+        "African languages",
+        "Reading",
+        "Regional vocabulary",
+        "Language learning"
+      ],
+      "notes": "Useful for exploring African-language literacy materials and examples."
+    },
+    {
+      "id": "SRC-011",
+      "name": "Google Books",
+      "publisher": "Google",
+      "url": "https://books.google.com/",
+      "type": "Book and publication search",
+      "coverage": [
+        "Historical usage",
+        "Published examples",
+        "Word history",
+        "Regional expressions"
+      ],
+      "notes": "Can help locate dated examples in published material. A search result alone does not prove a word's origin."
+    },
+    {
+      "id": "SRC-012",
+      "name": "Google Scholar",
+      "publisher": "Google",
+      "url": "https://scholar.google.com/",
+      "type": "Academic research search",
+      "coverage": [
+        "Linguistics",
+        "Sociolinguistics",
+        "Language change",
+        "African English",
+        "Internet language"
+      ],
+      "notes": "Useful for locating academic research. Evaluate the actual publication rather than relying only on search snippets."
+    },
+    {
+      "id": "SRC-013",
+      "name": "Ethnologue",
+      "publisher": "SIL International",
+      "url": "https://www.ethnologue.com/",
+      "type": "Language reference",
+      "coverage": [
+        "Languages",
+        "Language classification",
+        "Language communities"
+      ],
+      "notes": "Useful for background on languages and language communities. Some information may require paid access."
+    },
+    {
+      "id": "SRC-014",
+      "name": "Internet Archive",
+      "publisher": "Internet Archive",
+      "url": "https://archive.org/",
+      "type": "Digital archive",
+      "coverage": [
+        "Historical publications",
+        "Archived material",
+        "Older language examples"
+      ],
+      "notes": "Useful for locating historical publications and archived material. Check publication dates and source reliability."
+    }
+  ],
+  "confidenceLevels": [
+    {
+      "id": "Verified",
+      "description": "Supported by strong, traceable evidence from reliable sources."
+    },
+    {
+      "id": "Reported",
+      "description": "A usage or origin has been reported, but the evidence is not sufficient to establish it conclusively."
+    },
+    {
+      "id": "Uncertain",
+      "description": "Evidence is conflicting, incomplete or disputed."
+    },
+    {
+      "id": "Unknown",
+      "description": "The origin or relevant information has not yet been established."
+    }
+  ],
+  "researchRules": [
+    "Never invent a source, quotation, publication date or attribution.",
+    "Never assume that the first person found using a word invented it.",
+    "Distinguish a word's earliest documented use from its actual origin.",
+    "Distinguish regional usage from global usage.",
+    "Label community-submitted examples as community-reported until checked.",
+    "Do not treat social-media popularity as proof of a word's meaning or origin.",
+    "Keep definitions concise, original and understandable.",
+    "Record the date a changing expression was last reviewed."
+  ]
+}
