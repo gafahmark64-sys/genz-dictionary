@@ -110,6 +110,16 @@
             ]
           }
         },
+        "languageCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "internet-culture"
+            ]
+          }
+        },
         "regions": {
           "type": "array",
           "minItems": 1,
