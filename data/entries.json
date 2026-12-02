@@ -2,7 +2,7 @@
 {
   "dictionary": {
     "name": "GENZ Dictionary",
-    "version": "1.3.1",
+    "version": "1.3.2",
     "description": "A global slang, language and cultural intelligence dictionary."
   },
   "entries": [
@@ -165,6 +165,7 @@
       ],
       "generation": ["multi-generational"],
       "usageCategories": ["informal"],
+      "languageCategories": ["internet-culture"],
       "regions": ["Global"],
       "origin": {
         "description": "Associated with African American English. The related slang use of 'cap' meaning to lie or exaggerate predates its widespread internet use.",
@@ -189,6 +190,7 @@
       ],
       "generation": ["gen-z"],
       "usageCategories": ["informal"],
+      "languageCategories": ["internet-culture"],
       "regions": ["Global"],
       "origin": {
         "description": "Oxford University Press describes it as likely shortened from the middle of 'charisma'. Kai Cenat is widely credited with popularizing the term online in 2022, not necessarily inventing it.",
