@@ -1,0 +1,176 @@
+
+{
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "everyday-english",
+      "name": "Everyday English",
+      "description": "Common words and expressions used in daily communication."
+    },
+    {
+      "id": "basic-english",
+      "name": "Basic English",
+      "description": "Foundational vocabulary for beginners and everyday communication."
+    },
+    {
+      "id": "intermediate-english",
+      "name": "Intermediate English",
+      "description": "Vocabulary for developing fluency and clearer expression."
+    },
+    {
+      "id": "advanced-english",
+      "name": "Advanced English",
+      "description": "Complex, precise and sophisticated English vocabulary."
+    },
+    {
+      "id": "gen-z-slang",
+      "name": "Gen Z Slang",
+      "description": "Expressions associated with Generation Z and its communication culture."
+    },
+    {
+      "id": "gen-alpha-slang",
+      "name": "Gen Alpha Slang",
+      "description": "Expressions associated with Generation Alpha and emerging youth language."
+    },
+    {
+      "id": "internet-culture",
+      "name": "Internet Culture & Digital Language",
+      "description": "Internet slang, viral expressions, memes, digital communication and online vocabulary."
+    },
+    {
+      "id": "texting",
+      "name": "Texting, Abbreviations & Codes",
+      "description": "Shortened expressions, acronyms, chat abbreviations and numerical communication codes."
+    },
+    {
+      "id": "african-english",
+      "name": "African English",
+      "description": "English expressions and vocabulary shaped by African languages and cultures."
+    },
+    {
+      "id": "ghanaian-expressions",
+      "name": "Ghanaian Expressions",
+      "description": "Words, expressions and conversational language used in Ghana."
+    },
+    {
+      "id": "nigerian-expressions",
+      "name": "Nigerian Expressions",
+      "description": "Nigerian English, Nigerian Pidgin and regional expressions."
+    },
+    {
+      "id": "east-african-expressions",
+      "name": "East African Expressions",
+      "description": "Expressions from East African English, Swahili and regional varieties."
+    },
+    {
+      "id": "south-african-expressions",
+      "name": "South African Expressions",
+      "description": "Expressions influenced by South African English and local languages."
+    },
+    {
+      "id": "african-languages",
+      "name": "African Languages",
+      "description": "Vocabulary and expressions from African languages, with language identification."
+    },
+    {
+      "id": "british-english",
+      "name": "British English",
+      "description": "Vocabulary, spelling and expressions used in British English."
+    },
+    {
+      "id": "american-english",
+      "name": "American English",
+      "description": "Vocabulary, spelling and expressions used in American English."
+    },
+    {
+      "id": "australian-english",
+      "name": "Australian English",
+      "description": "Vocabulary and expressions used in Australian English."
+    },
+    {
+      "id": "regional-english",
+      "name": "World Englishes",
+      "description": "Regional varieties and expressions from English-speaking communities worldwide."
+    },
+    {
+      "id": "idioms",
+      "name": "Idioms & Expressions",
+      "description": "Figurative expressions whose meanings may differ from their individual words."
+    },
+    {
+      "id": "phrasal-verbs",
+      "name": "Phrasal Verbs",
+      "description": "Verbs combined with particles or prepositions to create particular meanings."
+    },
+    {
+      "id": "phrases",
+      "name": "Common Phrases",
+      "description": "Frequently used expressions and combinations of words."
+    },
+    {
+      "id": "grammar",
+      "name": "Grammar",
+      "description": "Grammatical terms, structures and language rules."
+    },
+    {
+      "id": "pronunciation",
+      "name": "Pronunciation & Phonetics",
+      "description": "Pronunciation guides, speech sounds and phonetic information."
+    },
+    {
+      "id": "synonyms-antonyms",
+      "name": "Synonyms & Antonyms",
+      "description": "Words with similar or opposite meanings."
+    },
+    {
+      "id": "academic",
+      "name": "Academic Vocabulary",
+      "description": "Words used in education, research and academic writing."
+    },
+    {
+      "id": "professional",
+      "name": "Professional & Workplace English",
+      "description": "Vocabulary used in professional communication and workplaces."
+    },
+    {
+      "id": "business",
+      "name": "Business & Finance",
+      "description": "Business, entrepreneurship, economics and financial terminology."
+    },
+    {
+      "id": "technology",
+      "name": "Technology & Computing",
+      "description": "Digital technology, software, computing and technical vocabulary."
+    },
+    {
+      "id": "science",
+      "name": "Science & Medicine",
+      "description": "Scientific and medical terminology explained in accessible language."
+    },
+    {
+      "id": "law",
+      "name": "Law & Legal Vocabulary",
+      "description": "Legal terminology and expressions used in legal contexts."
+    },
+    {
+      "id": "literature",
+      "name": "Literature & Creative Writing",
+      "description": "Literary terminology, storytelling and creative language."
+    },
+    {
+      "id": "etymology",
+      "name": "Word Origins & Etymology",
+      "description": "Historical development, roots and documented origins of words."
+    },
+    {
+      "id": "greetings",
+      "name": "Greetings & Social Expressions",
+      "description": "Greetings, introductions, responses and everyday social expressions."
+    },
+    {
+      "id": "slang",
+      "name": "Slang",
+      "description": "Informal vocabulary used by particular communities and social groups."
+    }
+  ]
+}
