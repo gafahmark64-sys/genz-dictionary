@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "genz-dictionary-v2";
+const CACHE_NAME = "genz-dictionary-v3";
 
 const APP_FILES = [
   "./",
@@ -14,6 +14,7 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
   );
+
   self.skipWaiting();
 });
 
@@ -47,9 +48,32 @@ self.addEventListener("fetch", event => {
         caches.match("./index.html")
       )
     );
+
     return;
   }
 
+  // Get the newest dictionary data while online.
+  // Use the saved copy when offline.
+  if (url.pathname.endsWith("/data/entries.json")) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            return caches.open(CACHE_NAME).then(cache =>
+              cache.put(event.request, response.clone())
+                .then(() => response)
+            );
+          }
+
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+
+    return;
+  }
+
+  // Other files use the cache-first approach.
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
