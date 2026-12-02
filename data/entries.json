@@ -2,7 +2,7 @@
 {
   "dictionary": {
     "name": "GENZ Dictionary",
-    "version": "1.3.0",
+    "version": "1.3.1",
     "description": "A global slang, language and cultural intelligence dictionary."
   },
   "entries": [
@@ -213,7 +213,7 @@
         "Why you dey give me wahala?"
       ],
       "generation": ["multi-generational"],
-      "usageCategories": ["informal", "regional"],
+      "usageCategories": ["informal"],
       "regions": ["Nigeria", "West Africa"],
       "origin": {
         "description": "Established in Nigerian Pidgin. Its deeper borrowing history and linguistic influences require further verification.",
@@ -237,7 +237,7 @@
         "Nataka kutoka sasa. (I want to leave now.)"
       ],
       "generation": ["multi-generational"],
-      "usageCategories": ["informal", "greeting"],
+      "usageCategories": ["informal"],
       "regions": ["Kenya", "East Africa"],
       "origin": {
         "description": "An established Swahili word meaning 'now', also used as an informal greeting.",
@@ -261,7 +261,7 @@
         "Niaje wasee? (What's up, everyone?)"
       ],
       "generation": ["multi-generational"],
-      "usageCategories": ["informal", "greeting"],
+      "usageCategories": ["informal"],
       "regions": ["Kenya", "East Africa"],
       "origin": {
         "description": "Documented as a Kenyan Sheng greeting. Its precise linguistic development requires further verification.",
@@ -285,7 +285,7 @@
         "Wasee wamefika. (The guys have arrived.)"
       ],
       "generation": ["multi-generational"],
-      "usageCategories": ["informal", "regional"],
+      "usageCategories": ["informal"],
       "regions": ["Kenya", "East Africa"],
       "origin": {
         "description": "Associated with the Swahili word 'mzee', meaning an elder or older person. In Sheng, 'msee' has developed a casual meaning referring to a person or guy.",
