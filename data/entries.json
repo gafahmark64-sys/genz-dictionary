@@ -1,303 +1,601 @@
 
 {
-  "dictionary": {
-    "name": "GENZ Dictionary",
-    "version": "1.3.2",
-    "description": "A global slang, language and cultural intelligence dictionary."
-  },
+  "version": "1.0.0",
+  "lastUpdated": "2026-12-02",
   "entries": [
     {
       "id": "GH-001",
       "term": "Charley",
-      "pronunciation": "CHAH-ley",
-      "definition": "A familiar Ghanaian expression used to address a friend or peer. It can also express surprise, agreement or frustration, depending on context and tone.",
-      "context": "Common in informal Ghanaian English and Pidgin. Also written as Chale or Charlie.",
-      "examples": [
-        "Charley, it's been a long time!",
-        "Ei, Charley! That was surprising.",
-        "Charley, let's go."
-      ],
-      "synonyms": ["Chale", "Charlie", "Friend", "Mate"],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
+      "partOfSpeech": "Interjection / informal address",
+      "definition": "A familiar Ghanaian expression used to address someone or express surprise, emphasis, frustration or excitement.",
+      "pronunciation": "CHAHR-lee",
+      "level": "Basic",
+      "categories": ["African English", "Ghanaian Expressions", "Slang"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
       "regions": ["Ghana", "West Africa"],
+      "examples": ["Charley, how are you doing?", "Charley, that was unexpected!"],
+      "context": "Common in informal Ghanaian conversation. Meaning depends on tone and situation.",
+      "synonyms": ["Chale"],
+      "antonyms": [],
       "origin": {
-        "description": "Established in Ghanaian English and Pidgin. Its deeper origin is uncertain, with different proposed explanations.",
-        "confidence": "uncertain",
-        "sources": [
-          "https://era.ed.ac.uk/server/api/core/bitstreams/c222124c-cdc1-4fbc-8ac3-9b735f170db5/content",
-          "https://www.utupub.fi/bitstream/handle/10024/189002/430-BartensEtAl-2024-4.pdf?isAllowed=y&sequence=1"
-        ]
+        "description": "Established in Ghanaian speech; precise historical development requires further verification.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-11-30"
+      "guidance": {
+        "sensitivity": "Informal and familiar. Consider the relationship and setting.",
+        "faithBased": "",
+        "alternatives": ["Friend", "My friend"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "GH-002",
       "term": "Eii",
-      "pronunciation": "AY",
-      "definition": "A Ghanaian exclamation used to express surprise, amazement or a strong reaction.",
-      "context": "Common in informal Ghanaian speech and online conversations. Spelling variations include Ei and Eyy.",
-      "examples": [
-        "Eii, I didn't expect that!",
-        "Eii, this is surprising."
-      ],
-      "synonyms": ["Ei", "Eyy"],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
+      "partOfSpeech": "Interjection",
+      "definition": "A Ghanaian exclamation expressing surprise, shock, admiration, disbelief or concern.",
+      "pronunciation": "AY-ee",
+      "level": "Basic",
+      "categories": ["African English", "Ghanaian Expressions", "Slang"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
       "regions": ["Ghana", "West Africa"],
+      "examples": ["Eii! That is amazing.", "Eii, I didn't expect that."],
+      "context": "Meaning is strongly influenced by tone and situation.",
+      "synonyms": ["Ei", "Wow"],
+      "antonyms": [],
       "origin": {
-        "description": "Its precise linguistic origin has not been established in the sources consulted.",
-        "confidence": "unknown",
-        "sources": [
-          "https://slangsbyghanaians.wordpress.com/author/slangsbyghanaians/"
-        ]
+        "description": "Established in Ghanaian speech; exact linguistic history requires further verification.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-11-30"
+      "guidance": {
+        "sensitivity": "Informal exclamation.",
+        "faithBased": "",
+        "alternatives": ["Wow", "Oh my"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "GH-003",
       "term": "Ɛte sɛn?",
-      "pronunciation": "eh-teh SEN",
-      "definition": "A Twi greeting meaning 'How is it?' or 'How are you?'",
-      "context": "An established Akan/Twi greeting used in everyday conversation. It is not exclusive to Gen Z.",
-      "examples": [
-        "Ɛte sɛn?",
-        "Ɛte sɛn? Me ho yɛ.",
-        "Ɛte sɛn, Charley?"
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
-      "regions": ["Ghana", "West Africa"],
+      "partOfSpeech": "Question",
+      "definition": "A Twi greeting meaning 'How are you?' or 'How is it going?'",
+      "pronunciation": "eh-teh sen",
+      "level": "Basic",
+      "categories": ["African Languages", "Ghanaian Expressions", "Greetings"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Ghana"],
+      "examples": ["Ɛte sɛn?", "Ɛte sɛn this morning?"],
+      "context": "A common conversational greeting in Twi.",
+      "synonyms": ["How are you?", "Wo ho te sɛn?"],
+      "antonyms": [],
       "origin": {
-        "description": "An Akan/Twi expression. The sources document its greeting meaning and usage.",
-        "confidence": "reported",
-        "sources": [
-          "https://www.timeout.com/accra/things-to-do/a-guide-to-ghanaian-slang-dialect",
-          "https://www.ciee.org/go-abroad/high-school-study-abroad/summer/blog/basic-twi-going-out-and-about-ghana"
-        ]
+        "description": "A phrase in Twi, a language widely spoken in Ghana.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-01"
+      "guidance": {
+        "sensitivity": "A normal greeting.",
+        "faithBased": "",
+        "alternatives": ["How are you?", "How is everything?"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "GH-004",
       "term": "Hot",
-      "pronunciation": "HOT",
-      "definition": "In a Ghanaian informal expression, being 'hot' can mean being under pressure or experiencing difficulty.",
-      "context": "A Ghanaian English usage that differs from the ordinary meaning of hot as a temperature.",
-      "examples": [
-        "Chale, I'm hot!",
-        "I'm hot because of the deadline."
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
-      "regions": ["Ghana", "West Africa"],
+      "partOfSpeech": "Adjective",
+      "definition": "In informal conversation, used to describe something attractive, exciting, impressive, fashionable or intense.",
+      "pronunciation": "hot",
+      "level": "Basic",
+      "categories": ["Everyday English", "Slang", "Internet Culture"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["That is a hot new design.", "This song is hot right now."],
+      "context": "The figurative meaning differs from the literal meaning involving high temperature.",
+      "synonyms": ["Excellent", "Trendy", "Attractive"],
+      "antonyms": ["Unpopular", "Unfashionable"],
       "origin": {
-        "description": "This pressure-related meaning is documented in descriptions of Ghanaian slang and Accra speech. Its deeper history is not established here.",
-        "confidence": "reported",
-        "sources": [
-          "https://www.timeout.com/accra/things-to-do/a-guide-to-ghanaian-slang-dialect",
-          "https://discovery.ucl.ac.uk/id/eprint/10067191/15/Destree_10067191_thesis_revised.pdf"
-        ]
+        "description": "An established English word with figurative meanings developed over time.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-02"
+      "guidance": {
+        "sensitivity": "When describing people, consider whether the comment is appropriate for the setting.",
+        "faithBased": "",
+        "alternatives": ["Impressive", "Excellent", "Stylish"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "ZA-001",
       "term": "Yebo",
+      "partOfSpeech": "Interjection",
+      "definition": "A word meaning 'yes' in isiZulu and related South African language contexts.",
       "pronunciation": "YEH-boh",
-      "definition": "An isiZulu word meaning 'yes'. It can also express agreement or acknowledgement.",
-      "context": "Used in isiZulu and in colloquial South African speech. It is not exclusive to Gen Z.",
-      "examples": [
-        "Yebo, that's correct.",
-        "Yebo! I agree."
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
+      "level": "Basic",
+      "categories": ["African Languages", "South African Expressions"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
       "regions": ["South Africa", "Southern Africa"],
+      "examples": ["Yebo, I understand.", "Yebo! Let's go."],
+      "context": "Used as an affirmative response.",
+      "synonyms": ["Yes"],
+      "antonyms": ["No"],
       "origin": {
-        "description": "The Dictionary of South African English identifies its origin as isiZulu and records its use as a general term of assent.",
-        "confidence": "verified",
-        "sources": [
-          "https://dsae.co.za/entry/yebo/e07960"
-        ]
+        "description": "An established affirmative expression associated with isiZulu.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-01"
+      "guidance": {
+        "sensitivity": "A normal affirmative expression.",
+        "faithBased": "",
+        "alternatives": ["Yes", "Certainly"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "EA-001",
       "term": "Poa",
+      "partOfSpeech": "Adjective / informal response",
+      "definition": "A Swahili expression meaning cool, fine or okay.",
       "pronunciation": "POH-ah",
-      "definition": "A Swahili word meaning cool, calm or recovered, depending on context.",
-      "context": "Used in Swahili-speaking communities in East Africa. Its exact conversational meaning depends on the sentence.",
-      "examples": [
-        "Poa!",
-        "Kaa poa.",
-        "Maji yamepoa."
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
-      "regions": ["East Africa", "Kenya", "Tanzania"],
+      "level": "Basic",
+      "categories": ["African Languages", "East African Expressions", "Slang"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Kenya", "Tanzania", "East Africa"],
+      "examples": ["Niko poa.", "Everything is poa."],
+      "context": "Common in informal Swahili conversation.",
+      "synonyms": ["Fine", "Cool", "Okay"],
+      "antonyms": ["Bad", "Unwell"],
       "origin": {
-        "description": "Recorded in the University of Dar es Salaam's TUKI Swahili dictionary with meanings including cool, calm and recover.",
-        "confidence": "verified",
-        "sources": [
-          "https://swahili-dictionary.com/swahili-english/poa_poa",
-          "https://swahili-dictionary.com/english-swahili/cool_cool"
-        ]
+        "description": "A Swahili word used in everyday conversation.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-01"
+      "guidance": {
+        "sensitivity": "Informal expression.",
+        "faithBased": "",
+        "alternatives": ["Fine", "I'm okay"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "GL-001",
       "term": "No cap",
-      "pronunciation": "NOH KAP",
-      "definition": "An informal expression meaning 'no lie', 'for real' or 'I'm being honest'. It emphasizes that a statement is genuine.",
-      "context": "Associated with African American English and hip-hop culture before becoming widely used in internet and youth language.",
-      "examples": [
-        "That was the best performance, no cap.",
-        "I'm serious, no cap."
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
-      "languageCategories": ["internet-culture"],
-      "regions": ["Global"],
+      "partOfSpeech": "Slang phrase",
+      "definition": "Used to emphasise that someone is being truthful or serious; it means 'no lie' or 'for real'.",
+      "pronunciation": "noh kap",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global", "United States"],
+      "examples": ["That was the best film this year, no cap.", "No cap, I really enjoyed it."],
+      "context": "Common in online conversations, social media and informal speech.",
+      "synonyms": ["For real", "No lie", "Honestly"],
+      "antonyms": ["Cap"],
       "origin": {
-        "description": "Associated with African American English. The related slang use of 'cap' meaning to lie or exaggerate predates its widespread internet use.",
-        "confidence": "reported",
-        "sources": [
-          "https://www.merriam-webster.com/slang/no-cap",
-          "https://www.dictionary.com/culture/slang/no-cap"
-        ]
+        "description": "Associated with African American English and later popularised through hip-hop and internet culture.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "uncertain",
-      "lastReviewed": "2026-12-02"
+      "guidance": {
+        "sensitivity": "Informal slang. Avoid in formal writing.",
+        "faithBased": "",
+        "alternatives": ["Honestly", "Truly"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "GL-002",
       "term": "Rizz",
-      "pronunciation": "RIZ",
-      "definition": "Informal slang for style, charm or the ability to attract someone's interest through personality and confidence.",
-      "context": "Associated particularly with Gen Z and internet culture. It became widely known online in the early 2020s.",
-      "examples": [
-        "That speaker has rizz.",
-        "His confidence and charm gave him rizz."
-      ],
-      "generation": ["gen-z"],
-      "usageCategories": ["informal"],
-      "languageCategories": ["internet-culture"],
+      "partOfSpeech": "Noun",
+      "definition": "Informal slang for charm or charisma, especially someone's ability to attract or impress another person through conversation.",
+      "pronunciation": "riz",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
       "regions": ["Global"],
+      "examples": ["He has natural rizz.", "That was an impressive display of rizz."],
+      "context": "Often used humorously in online conversations and youth culture.",
+      "synonyms": ["Charm", "Charisma", "Appeal"],
+      "antonyms": [],
       "origin": {
-        "description": "Oxford University Press describes it as likely shortened from the middle of 'charisma'. Kai Cenat is widely credited with popularizing the term online in 2022, not necessarily inventing it.",
-        "confidence": "reported",
-        "sources": [
-          "https://corp.oup.com/news/rizz-crowned-oxford-word-of-the-year-2023/",
-          "https://www.dictionary.com/browse/rizz"
-        ]
+        "description": "Popularised in online culture and associated with a shortened form of charisma.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "uncertain",
-      "lastReviewed": "2026-12-01"
+      "guidance": {
+        "sensitivity": "Informal slang. Some uses carry romantic implications.",
+        "faithBased": "",
+        "alternatives": ["Charm", "Confidence", "Charisma"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "NG-001",
       "term": "Wahala",
-      "pronunciation": "WAH-hah-lah",
-      "definition": "An informal expression meaning trouble, difficulty, problems or an inconvenient situation.",
-      "context": "Common in Nigerian Pidgin and Nigerian informal speech. Also understood in other West African communities.",
-      "examples": [
-        "No wahala, I will help you.",
-        "Wahala dey o! Something has gone wrong.",
-        "Why you dey give me wahala?"
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
-      "regions": ["Nigeria", "West Africa"],
+      "partOfSpeech": "Noun",
+      "definition": "Trouble, difficulty, stress or a complicated situation.",
+      "pronunciation": "wah-HAH-lah",
+      "level": "Basic",
+      "categories": ["African English", "Nigerian Expressions", "Slang"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Nigeria", "Ghana", "West Africa"],
+      "examples": ["No wahala.", "This situation is serious wahala."],
+      "context": "Widely recognised in Nigerian Pidgin and other West African conversational settings.",
+      "synonyms": ["Trouble", "Problem", "Stress"],
+      "antonyms": ["Peace", "Ease"],
       "origin": {
-        "description": "Established in Nigerian Pidgin. Its deeper borrowing history and linguistic influences require further verification.",
-        "confidence": "reported",
-        "sources": [
-          "https://www.britishcouncil.org/voices-magazine/nigerian-pidgin-words-phrases"
-        ]
+        "description": "Commonly traced to Hausa 'wahala', meaning trouble or difficulty.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-02"
+      "guidance": {
+        "sensitivity": "Informal expression.",
+        "faithBased": "",
+        "alternatives": ["No problem", "No trouble"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "KE-001",
       "term": "Sasa",
+      "partOfSpeech": "Adverb / greeting",
+      "definition": "A Swahili word meaning 'now'. In some conversational contexts, it is also used as a casual greeting.",
       "pronunciation": "SAH-sah",
-      "definition": "A Swahili word meaning 'now'. In Kenyan informal conversation, it is also commonly used as a greeting meaning 'Hi', 'Hey' or 'What's up?'.",
-      "context": "Common in Kenyan Swahili and informal conversations. Its meaning depends on how it is used.",
-      "examples": [
-        "Sasa! Uko aje? (Hey! How are you?)",
-        "Sasa msee! (Hey, man!)",
-        "Nataka kutoka sasa. (I want to leave now.)"
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
-      "regions": ["Kenya", "East Africa"],
+      "level": "Basic",
+      "categories": ["African Languages", "East African Expressions", "Greetings"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Kenya", "Tanzania", "East Africa"],
+      "examples": ["Sasa, uko aje?", "Sasa hivi."],
+      "context": "Meaning depends on sentence structure and conversational use.",
+      "synonyms": ["Now", "Hello"],
+      "antonyms": [],
       "origin": {
-        "description": "An established Swahili word meaning 'now', also used as an informal greeting.",
-        "confidence": "reported",
-        "sources": [
-          "https://www.sheng.co.ke/kamusi/index.php?word_id=875"
-        ]
+        "description": "A Swahili word with time-related and conversational uses.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-02"
+      "guidance": {
+        "sensitivity": "Informal greeting or expression.",
+        "faithBased": "",
+        "alternatives": ["Hello", "Now"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "KE-002",
       "term": "Niaje",
+      "partOfSpeech": "Informal greeting",
+      "definition": "A casual Kenyan greeting commonly used to ask how someone is doing or what is happening.",
       "pronunciation": "nee-AH-jeh",
-      "definition": "An informal Kenyan greeting meaning 'What's up?', 'How are you?' or 'How's it going?'.",
-      "context": "Common in Kenyan Sheng and informal urban conversations. Often used when greeting friends and peers.",
-      "examples": [
-        "Niaje? (What's up?)",
-        "Niaje msee? (How are you, man?)",
-        "Niaje wasee? (What's up, everyone?)"
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
+      "level": "Intermediate",
+      "categories": ["African English", "Kenyan Expressions", "Greetings", "Slang"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
       "regions": ["Kenya", "East Africa"],
+      "examples": ["Niaje, uko poa?", "Niaje bro?"],
+      "context": "Common in informal Kenyan conversation and urban youth speech.",
+      "synonyms": ["What's up?", "How are you?"],
+      "antonyms": [],
       "origin": {
-        "description": "Documented as a Kenyan Sheng greeting. Its precise linguistic development requires further verification.",
-        "confidence": "reported",
-        "sources": [
-          "https://en.wiktionary.org/wiki/niaje"
-        ]
+        "description": "Associated with informal Kenyan Swahili and Sheng usage.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-02"
+      "guidance": {
+        "sensitivity": "Informal greeting.",
+        "faithBased": "",
+        "alternatives": ["How are you?", "What's happening?"]
+      },
+      "reviewStatus": "Popular"
     },
     {
       "id": "KE-003",
       "term": "Msee",
-      "pronunciation": "m-SEH",
-      "definition": "A Kenyan Sheng expression referring to a person, guy or man. Its plural form is 'wasee', referring to people or guys.",
-      "context": "Common in informal Kenyan urban speech and Sheng. Associated with the Swahili word 'mzee', although the Sheng usage differs.",
-      "examples": [
-        "Huyo msee ni rafiki yangu. (That guy is my friend.)",
-        "Niaje, msee? (What's up, man?)",
-        "Wasee wamefika. (The guys have arrived.)"
-      ],
-      "generation": ["multi-generational"],
-      "usageCategories": ["informal"],
+      "partOfSpeech": "Noun / informal address",
+      "definition": "A Kenyan slang term for a person, often used to mean a man, friend or fellow depending on context.",
+      "pronunciation": "m-SAY",
+      "level": "Intermediate",
+      "categories": ["African English", "Kenyan Expressions", "Slang"],
+      "generation": ["Multi-generational"],
+      "usageCategories": ["Informal"],
       "regions": ["Kenya", "East Africa"],
+      "examples": ["That msee is my friend.", "Sasa msee, how have you been?"],
+      "context": "Used in informal Kenyan speech, including Sheng-influenced conversations.",
+      "synonyms": ["Person", "Guy", "Fellow"],
+      "antonyms": [],
       "origin": {
-        "description": "Associated with the Swahili word 'mzee', meaning an elder or older person. In Sheng, 'msee' has developed a casual meaning referring to a person or guy.",
-        "confidence": "reported",
-        "sources": [
-          "https://en.wiktionary.org/wiki/msee"
-        ]
+        "description": "Associated with Kenyan urban slang and Sheng. Further historical detail requires verification.",
+        "confidence": "Reported",
+        "sources": []
       },
-      "status": "regional",
-      "lastReviewed": "2026-12-02"
+      "guidance": {
+        "sensitivity": "Informal address. Context and relationship matter.",
+        "faithBased": "",
+        "alternatives": ["Friend", "Person"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-003",
+      "term": "Aswear",
+      "partOfSpeech": "Informal expression",
+      "definition": "An informal spelling or joined form of 'I swear', used to emphasise sincerity, surprise, frustration or disbelief.",
+      "pronunciation": "uh-SWAIR",
+      "level": "Intermediate",
+      "categories": ["African English", "Ghanaian Expressions", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha", "Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Ghana", "West Africa", "Online Global"],
+      "examples": ["Aswear, that was unexpected.", "Aswear, I'm telling the truth."],
+      "context": "Often appears in informal messages and online conversations. Spelling and interpretation vary between communities.",
+      "synonyms": ["I swear", "Honestly", "For real"],
+      "antonyms": [],
+      "origin": {
+        "description": "A spelling variation based on the spoken phrase 'I swear'. Its precise regional history and earliest documented use are not established.",
+        "confidence": "Uncertain",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal expression. Its force depends on context and speaker intention.",
+        "faithBased": "Some Christians prefer to avoid oath-like expressions, including casual uses of 'I swear'. This is a faith-based preference, not a universal linguistic rule.",
+        "alternatives": ["Honestly", "Truly", "I mean it", "I assure you"]
+      },
+      "reviewStatus": "Regional"
+    },
+    {
+      "id": "GL-004",
+      "term": "Bet",
+      "partOfSpeech": "Interjection / slang",
+      "definition": "An informal response meaning okay, agreed, certainly or challenge accepted.",
+      "pronunciation": "bet",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["United States", "Global"],
+      "examples": ["Meet me at six. Bet.", "You think I can't do it? Bet."],
+      "context": "Can express agreement, confidence or acceptance of a challenge.",
+      "synonyms": ["Okay", "Agreed", "Sure"],
+      "antonyms": [],
+      "origin": {
+        "description": "A slang use associated with African American English and later widespread youth usage.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal slang.",
+        "faithBased": "",
+        "alternatives": ["Agreed", "Certainly", "Okay"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-005",
+      "term": "Delulu",
+      "partOfSpeech": "Adjective / noun",
+      "definition": "A playful shortening of 'delusional', often used online to describe unrealistic hopes, beliefs or expectations.",
+      "pronunciation": "deh-LOO-loo",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["Maybe I'm delulu, but I think we can win.", "That is a delulu expectation."],
+      "context": "Usually humorous or self-deprecating online slang. It is not a clinical diagnosis.",
+      "synonyms": ["Unrealistic", "Wishful"],
+      "antonyms": ["Realistic", "Practical"],
+      "origin": {
+        "description": "A shortened form of 'delusional', popularised through online fandom and social media communities.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Avoid using it to mock someone experiencing genuine mental health difficulties.",
+        "faithBased": "",
+        "alternatives": ["Wishful thinking", "Unrealistic"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-006",
+      "term": "Slay",
+      "partOfSpeech": "Verb / interjection",
+      "definition": "In modern informal usage, to perform exceptionally well, look impressive or succeed with confidence.",
+      "pronunciation": "slay",
+      "level": "Basic",
+      "categories": ["Gen Z Slang", "Internet Culture", "Everyday English"],
+      "generation": ["Gen Z", "Gen Alpha", "Multi-generational"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["You slayed that presentation.", "Slay! That was brilliant."],
+      "context": "A figurative use of an older English verb. Online, it is often a compliment.",
+      "synonyms": ["Excel", "Shine", "Succeed"],
+      "antonyms": [],
+      "origin": {
+        "description": "The modern complimentary sense developed through multiple popular culture and community influences.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal and enthusiastic expression.",
+        "faithBased": "",
+        "alternatives": ["Excellent", "Well done", "You did brilliantly"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-007",
+      "term": "Mid",
+      "partOfSpeech": "Adjective / slang",
+      "definition": "Used to describe something as average, mediocre or disappointing rather than particularly good.",
+      "pronunciation": "mid",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["The film was mid.", "People said the update was mid."],
+      "context": "Often used in online reviews and casual conversations.",
+      "synonyms": ["Average", "Mediocre", "Ordinary"],
+      "antonyms": ["Excellent", "Outstanding"],
+      "origin": {
+        "description": "A shortened informal use related to 'middle' or 'mediocre', popularised in internet culture.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Can sound dismissive when used to describe another person's work.",
+        "faithBased": "",
+        "alternatives": ["Average", "Not especially impressive"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-008",
+      "term": "Ate",
+      "partOfSpeech": "Verb / slang",
+      "definition": "A compliment meaning someone performed exceptionally well or did something impressively.",
+      "pronunciation": "ayt",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global", "United States"],
+      "examples": ["She ate that performance.", "You ate and left no crumbs."],
+      "context": "Figurative slang used as praise, especially in online culture.",
+      "synonyms": ["Excelled", "Impressed", "Succeeded"],
+      "antonyms": [],
+      "origin": {
+        "description": "The complimentary slang sense is associated with Black queer and ballroom culture and later spread through popular culture and social media.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal praise.",
+        "faithBased": "",
+        "alternatives": ["You did brilliantly", "Excellent work"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-009",
+      "term": "Ghosting",
+      "partOfSpeech": "Noun / gerund",
+      "definition": "Suddenly ending communication with someone without explanation or warning.",
+      "pronunciation": "GOHS-ting",
+      "level": "Intermediate",
+      "categories": ["Internet Culture", "Digital Language", "Social Expressions"],
+      "generation": ["Gen Z", "Gen Alpha", "Millennials"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["He stopped replying without explanation; that felt like ghosting.", "Ghosting can create confusion."],
+      "context": "Used in friendships, dating, online interactions and professional communication.",
+      "synonyms": ["Disappearing", "Cutting off contact"],
+      "antonyms": ["Communicating", "Responding"],
+      "origin": {
+        "description": "A modern figurative use of 'ghost' referring to disappearing from communication.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Avoid assuming why someone has stopped responding; circumstances may differ.",
+        "faithBased": "",
+        "alternatives": ["Ending communication", "Not responding"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-010",
+      "term": "Lowkey",
+      "partOfSpeech": "Adverb / adjective",
+      "definition": "Informally means somewhat, secretly, quietly or without drawing much attention.",
+      "pronunciation": "LOH-kee",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha", "Millennials"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["I'm lowkey excited.", "She lowkey likes that song."],
+      "context": "Often used to soften a statement or indicate a private or understated feeling.",
+      "synonyms": ["Somewhat", "Quietly", "Secretly"],
+      "antonyms": ["Openly", "Obviously"],
+      "origin": {
+        "description": "Developed from the ordinary English expression 'low-key' and became common in informal speech and online language.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal spelling is commonly written as one word online.",
+        "faithBased": "",
+        "alternatives": ["Somewhat", "Privately", "Quietly"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-011",
+      "term": "Highkey",
+      "partOfSpeech": "Adverb / adjective",
+      "definition": "Informally means openly, strongly or without hiding how one feels.",
+      "pronunciation": "HY-kee",
+      "level": "Intermediate",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global"],
+      "examples": ["I'm highkey excited about the results.", "That is highkey impressive."],
+      "context": "Often used as an emphatic contrast to 'lowkey'.",
+      "synonyms": ["Obviously", "Definitely", "Openly"],
+      "antonyms": ["Lowkey", "Secretly"],
+      "origin": {
+        "description": "An informal counterpart formed in contrast to 'low-key'.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal expression.",
+        "faithBased": "",
+        "alternatives": ["Definitely", "Clearly", "Honestly"]
+      },
+      "reviewStatus": "Popular"
+    },
+    {
+      "id": "GL-012",
+      "term": "It's giving",
+      "partOfSpeech": "Slang phrase",
+      "definition": "A phrase used to describe the impression, mood, style or quality something communicates.",
+      "pronunciation": "its GIV-ing",
+      "level": "Advanced",
+      "categories": ["Gen Z Slang", "Internet Culture", "Digital Language"],
+      "generation": ["Gen Z", "Gen Alpha"],
+      "usageCategories": ["Informal"],
+      "regions": ["Global", "United States"],
+      "examples": ["That outfit is giving confidence.", "This room is giving luxury."],
+      "context": "Often followed by a noun or descriptive phrase. Associated with Black queer and ballroom-influenced speech.",
+      "synonyms": ["It feels like", "It has the vibe of"],
+      "antonyms": [],
+      "origin": {
+        "description": "Popularised in contemporary internet language, with important influences from Black queer and ballroom communities.",
+        "confidence": "Reported",
+        "sources": []
+      },
+      "guidance": {
+        "sensitivity": "Informal expression. Respect the communities that helped shape the phrase.",
+        "faithBased": "",
+        "alternatives": ["It feels like", "It creates the impression of"]
+      },
+      "reviewStatus": "Popular"
     }
   ]
 }
