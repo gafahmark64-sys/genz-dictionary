@@ -9,6 +9,10 @@
   <meta name="description"
     content="GENZ Dictionary — A global English, slang and cultural intelligence dictionary.">
 
+  <meta name="application-name" content="GENZ Dictionary">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
   <title>GENZ Dictionary — Language evolves. Understanding grows.</title>
 
   <link rel="manifest" href="manifest.json">
@@ -53,7 +57,7 @@
 
   <main class="container">
 
-    <!-- HERO / SEARCH -->
+    <!-- HERO -->
     <section class="hero">
 
       <p class="eyebrow">
@@ -70,125 +74,257 @@
         the language people use to connect.
       </p>
 
-      <div class="search-wrap">
+    </section>
 
-        <label class="sr-only" for="searchInput">
-          Search the dictionary
+
+    <!-- MAIN NAVIGATION -->
+    <nav class="main-navigation" aria-label="Main navigation">
+
+      <button
+        id="dictionaryTab"
+        class="nav-tab active"
+        type="button"
+        aria-selected="true"
+        aria-controls="dictionaryPanel">
+        Dictionary
+      </button>
+
+      <button
+        id="historyTab"
+        class="nav-tab"
+        type="button"
+        aria-selected="false"
+        aria-controls="historyPanel">
+        History
+        <span id="historyCount" class="nav-count">0</span>
+      </button>
+
+      <button
+        id="savedTab"
+        class="nav-tab"
+        type="button"
+        aria-selected="false"
+        aria-controls="savedPanel">
+        Saved Words
+        <span id="savedCount" class="nav-count">0</span>
+      </button>
+
+    </nav>
+
+
+    <!-- DICTIONARY PANEL -->
+    <section
+      id="dictionaryPanel"
+      class="tab-panel"
+      aria-labelledby="dictionaryTab">
+
+      <!-- SEARCH -->
+      <section class="search-section">
+
+        <p class="eyebrow">EXPLORE THE COLLECTION</p>
+
+        <h2>Find a word.</h2>
+
+        <p class="section-description">
+          Search for a word, expression, phrase or meaning.
+          Open an individual result to explore its full entry.
+        </p>
+
+        <div class="search-wrap">
+
+          <label class="sr-only" for="searchInput">
+            Search the dictionary
+          </label>
+
+          <input
+            id="searchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="Search a word, meaning, phrase or expression..."
+          >
+
+          <button
+            id="clearSearch"
+            class="clear-button"
+            type="button"
+            aria-label="Clear search">
+            ×
+          </button>
+
+        </div>
+
+        <p class="search-hint">
+          Try: achieve, magnificent, responsibility,
+          charley, rizz or break down.
+        </p>
+
+      </section>
+
+
+      <!-- FILTERS -->
+      <section class="toolbar" aria-label="Dictionary filters">
+
+        <label>
+          Category
+
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+          </select>
         </label>
 
-        <input
-          id="searchInput"
-          type="search"
-          autocomplete="off"
-          placeholder="Search a word, meaning, phrase or expression..."
-        >
+        <label>
+          Vocabulary level
+
+          <select id="levelFilter">
+            <option value="all">All levels</option>
+          </select>
+        </label>
+
+        <label>
+          Usage
+
+          <select id="usageFilter">
+            <option value="all">All usage types</option>
+          </select>
+        </label>
+
+        <label>
+          Region
+
+          <select id="regionFilter">
+            <option value="all">All regions</option>
+          </select>
+        </label>
 
         <button
-          id="clearSearch"
-          class="clear-button"
-          type="button"
-          aria-label="Clear search">
-          ×
+          id="resetFilters"
+          class="button button-outline"
+          type="button">
+          Clear filters
+        </button>
+
+      </section>
+
+
+      <!-- RESULTS -->
+      <section class="results-section">
+
+        <div class="results-head">
+
+          <div>
+            <p class="eyebrow">SEARCH RESULTS</p>
+            <h2>Dictionary entries</h2>
+          </div>
+
+          <p id="resultCount" aria-live="polite">
+            Loading entries...
+          </p>
+
+        </div>
+
+        <div
+          id="statusMessage"
+          class="status-message"
+          role="status">
+        </div>
+
+        <div
+          id="entriesGrid"
+          class="entries-grid"
+          aria-live="polite">
+        </div>
+
+        <nav
+          id="pagination"
+          class="pagination"
+          aria-label="Dictionary pages">
+        </nav>
+
+      </section>
+
+    </section>
+
+
+    <!-- HISTORY PANEL -->
+    <section
+      id="historyPanel"
+      class="tab-panel"
+      aria-labelledby="historyTab"
+      hidden>
+
+      <div class="panel-heading">
+
+        <div>
+          <p class="eyebrow">YOUR SEARCH ACTIVITY</p>
+          <h2>Search History</h2>
+
+          <p class="section-description">
+            Words you have searched for will appear here.
+            Select an individual word to explore it again.
+          </p>
+        </div>
+
+        <button
+          id="clearHistory"
+          class="button button-outline"
+          type="button">
+          Clear history
         </button>
 
       </div>
 
-      <p class="search-hint">
-        Try: achieve, magnificent, responsibility,
-        charley, rizz or break down.
-      </p>
+      <div
+        id="historyList"
+        class="personal-list"
+        aria-live="polite">
 
-    </section>
-
-
-    <!-- DICTIONARY FILTERS -->
-    <section class="toolbar" aria-label="Dictionary filters">
-
-      <label>
-        Category
-
-        <select id="categoryFilter">
-          <option value="">All categories</option>
-        </select>
-      </label>
-
-
-      <label>
-        Vocabulary level
-
-        <select id="levelFilter">
-          <option value="">All levels</option>
-          <option value="Basic">Basic</option>
-          <option value="Intermediate">Intermediate</option>
-          <option value="Advanced">Advanced</option>
-        </select>
-      </label>
-
-
-      <label>
-        Usage
-
-        <select id="usageFilter">
-          <option value="">All usage types</option>
-        </select>
-      </label>
-
-
-      <label>
-        Region
-
-        <select id="regionFilter">
-          <option value="">All regions</option>
-        </select>
-      </label>
-
-
-      <button
-        id="resetFilters"
-        class="button button-outline"
-        type="button">
-        Clear filters
-      </button>
-
-    </section>
-
-
-    <!-- RESULTS -->
-    <section class="results-section">
-
-      <div class="results-head">
-
-        <div>
-          <p class="eyebrow">THE COLLECTION</p>
-          <h2>Dictionary entries</h2>
-        </div>
-
-        <p id="resultCount" aria-live="polite">
-          Loading entries...
+        <p class="empty-state">
+          Your search history will appear here.
         </p>
 
       </div>
 
+    </section>
 
-      <div
-        id="statusMessage"
-        class="status-message"
-        role="status">
+
+    <!-- SAVED WORDS PANEL -->
+    <section
+      id="savedPanel"
+      class="tab-panel"
+      aria-labelledby="savedTab"
+      hidden>
+
+      <div class="panel-heading">
+
+        <div>
+          <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+          <h2>Saved Words</h2>
+
+          <p class="section-description">
+            Keep useful words and expressions in your
+            personal collection for future reference.
+          </p>
+        </div>
+
+        <button
+          id="clearSaved"
+          class="button button-outline"
+          type="button">
+          Clear saved words
+        </button>
+
       </div>
 
-
       <div
-        id="entriesGrid"
-        class="entries-grid"
+        id="savedList"
+        class="personal-list"
         aria-live="polite">
+
+        <p class="empty-state">
+          You have not saved any words yet.
+        </p>
+
       </div>
-
-
-      <nav
-        id="pagination"
-        class="pagination"
-        aria-label="Dictionary pages">
-      </nav>
 
     </section>
 
@@ -250,6 +386,8 @@
       aria-label="Close entry">
       ×
     </button>
+
+    <div id="dialogActions" class="dialog-actions"></div>
 
     <div id="dialogContent"></div>
 
