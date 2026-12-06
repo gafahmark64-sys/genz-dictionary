@@ -3,7 +3,7 @@
 
 /* =========================================
    GENZ DICTIONARY — APPLICATION ENGINE
-   Improved search and autocomplete
+   A-Z navigation and improved search
    ========================================= */
 
 const CONFIG = {
@@ -23,6 +23,7 @@ const state = {
   filteredEntries: [],
   currentPage: 1,
   search: "",
+  letter: "",
   category: "all",
   level: "all",
   usage: "all",
@@ -39,6 +40,9 @@ const elements = {
 
   searchInput: document.getElementById("searchInput"),
   clearSearch: document.getElementById("clearSearch"),
+
+  alphabetNavigation: document.getElementById("alphabetNavigation"),
+  clearLetterFilter: document.getElementById("clearLetterFilter"),
 
   categoryFilter: document.getElementById("categoryFilter"),
   levelFilter: document.getElementById("levelFilter"),
@@ -164,10 +168,6 @@ function getGuidance(entry) {
 
 function getEntryById(id) {
   return state.entries.find(entry => entry.id === id);
-}
-
-function getEntryTerm(entry) {
-  return entry?.term || "Untitled entry";
 }
 
 function renderList(items) {
@@ -355,7 +355,6 @@ async function initialise() {
   try {
     const [entriesData, categoriesData] = await Promise.all([
       loadJSON(CONFIG.entriesFile),
-
       loadJSON(CONFIG.categoriesFile).catch(() => [])
     ]);
 
@@ -382,6 +381,8 @@ async function initialise() {
 
     loadPersonalCollections();
     populateFilters();
+
+    updateAlphabetButtons();
     updateResults();
 
     if (elements.datasetVersion) {
@@ -497,11 +498,47 @@ function populateFilters() {
 
 
 /* =========================================
+   A-Z ALPHABET NAVIGATION
+   ========================================= */
+
+function updateAlphabetButtons() {
+  const buttons =
+    elements.alphabetNavigation?.querySelectorAll(
+      "button[data-letter]"
+    ) || [];
+
+  buttons.forEach(button => {
+    const active =
+      button.dataset.letter === state.letter;
+
+    button.classList.toggle("active", active);
+
+    button.setAttribute(
+      "aria-pressed",
+      String(active)
+    );
+  });
+
+  if (elements.clearLetterFilter) {
+    elements.clearLetterFilter.disabled =
+      !state.letter;
+  }
+}
+
+function entryMatchesLetter(entry) {
+  if (!state.letter) return true;
+
+  return normalise(entry.term).startsWith(
+    normalise(state.letter)
+  );
+}
+
+
+/* =========================================
    SEARCH AND FILTERING
    ========================================= */
 
-// IMPORTANT:
-// Search is performed against the dictionary term only.
+// Search is performed against dictionary terms only.
 // Definitions, examples and other fields cannot introduce
 // unrelated search results.
 
@@ -563,6 +600,7 @@ function updateResults() {
   state.filteredEntries = state.entries
     .filter(entry =>
       entryMatchesSearch(entry, state.search) &&
+      entryMatchesLetter(entry) &&
       entryMatchesFilters(entry)
     )
     .sort((a, b) =>
@@ -638,6 +676,7 @@ function setupAutocomplete() {
     if (
       entry &&
       entryMatchesSearch(entry, elements.searchInput.value) &&
+      entryMatchesLetter(entry) &&
       entryMatchesFilters(entry)
     ) {
       hideSuggestions();
@@ -677,6 +716,7 @@ function getSuggestions(query) {
   return state.entries
     .filter(entry =>
       entryMatchesFilters(entry) &&
+      entryMatchesLetter(entry) &&
       entryMatchesSearch(entry, searchTerm)
     )
     .sort((a, b) =>
@@ -758,7 +798,6 @@ function selectSuggestion(index) {
   ];
 
   if (!buttons.length) return;
-
   if (index < 0 || index >= buttons.length) return;
 
   activeSuggestionIndex = index;
@@ -804,6 +843,7 @@ function openSelectedSuggestion() {
   if (
     !entry ||
     !entryMatchesSearch(entry, elements.searchInput.value) ||
+    !entryMatchesLetter(entry) ||
     !entryMatchesFilters(entry)
   ) {
     return false;
@@ -1272,7 +1312,7 @@ function renderPersonalCollections() {
 
 
 /* =========================================
-   NAVIGATION
+   MAIN NAVIGATION
    ========================================= */
 
 function switchTab(tab) {
@@ -1377,6 +1417,8 @@ async function copyText(text) {
    ========================================= */
 
 function setupEvents() {
+
+  // Search field
   elements.searchInput?.addEventListener("input", () => {
     updateResults();
 
@@ -1385,6 +1427,7 @@ function setupEvents() {
     );
   });
 
+  // Keyboard controls for autocomplete
   elements.searchInput?.addEventListener(
     "keydown",
     event => {
@@ -1450,6 +1493,7 @@ function setupEvents() {
 
         const exactMatch = state.entries.find(entry =>
           entryMatchesFilters(entry) &&
+          entryMatchesLetter(entry) &&
           normalise(entry.term) === normalise(query)
         );
 
@@ -1465,6 +1509,7 @@ function setupEvents() {
     }
   );
 
+  // Clear search
   elements.clearSearch?.addEventListener(
     "click",
     () => {
@@ -1477,6 +1522,50 @@ function setupEvents() {
     }
   );
 
+  // A-Z alphabet navigation
+  elements.alphabetNavigation?.addEventListener(
+    "click",
+    event => {
+      const button = event.target.closest(
+        "button[data-letter]"
+      );
+
+      if (!button) return;
+
+      const selectedLetter = button.dataset.letter;
+
+      state.letter =
+        state.letter === selectedLetter
+          ? ""
+          : selectedLetter;
+
+      updateAlphabetButtons();
+      hideSuggestions();
+      updateResults();
+
+      if (elements.searchInput?.value.trim()) {
+        renderSuggestions(elements.searchInput.value);
+      }
+    }
+  );
+
+  // Clear alphabet selection
+  elements.clearLetterFilter?.addEventListener(
+    "click",
+    () => {
+      state.letter = "";
+
+      updateAlphabetButtons();
+      hideSuggestions();
+      updateResults();
+
+      if (elements.searchInput?.value.trim()) {
+        renderSuggestions(elements.searchInput.value);
+      }
+    }
+  );
+
+  // Dropdown filters
   [
     elements.categoryFilter,
     elements.levelFilter,
@@ -1494,6 +1583,7 @@ function setupEvents() {
     });
   });
 
+  // Reset all filters, including alphabet
   elements.resetFilters?.addEventListener(
     "click",
     () => {
@@ -1506,16 +1596,19 @@ function setupEvents() {
         if (select) select.value = "all";
       });
 
+      state.letter = "";
+
+      updateAlphabetButtons();
+      hideSuggestions();
       updateResults();
 
       if (elements.searchInput?.value.trim()) {
-        renderSuggestions(
-          elements.searchInput.value
-        );
+        renderSuggestions(elements.searchInput.value);
       }
     }
   );
 
+  // Dictionary result actions
   elements.entriesGrid?.addEventListener(
     "click",
     event => {
@@ -1536,8 +1629,6 @@ function setupEvents() {
       }
 
       if (button.dataset.action === "copy") {
-        // Only copy a word currently included
-        // in the search results.
         if (
           !state.search ||
           !state.filteredEntries.some(
@@ -1557,6 +1648,7 @@ function setupEvents() {
     }
   );
 
+  // Pagination
   elements.pagination?.addEventListener(
     "click",
     event => {
@@ -1572,6 +1664,7 @@ function setupEvents() {
     }
   );
 
+  // History actions
   elements.historyList?.addEventListener(
     "click",
     event => {
@@ -1579,6 +1672,7 @@ function setupEvents() {
     }
   );
 
+  // Saved words actions
   elements.savedList?.addEventListener(
     "click",
     event => {
@@ -1586,6 +1680,7 @@ function setupEvents() {
     }
   );
 
+  // Main tabs
   elements.dictionaryTab?.addEventListener(
     "click",
     () => switchTab("dictionary")
@@ -1601,6 +1696,7 @@ function setupEvents() {
     () => switchTab("saved")
   );
 
+  // Clear collections
   elements.clearHistory?.addEventListener(
     "click",
     clearHistory
@@ -1611,6 +1707,7 @@ function setupEvents() {
     clearSaved
   );
 
+  // Entry dialog actions
   elements.dialogActions?.addEventListener(
     "click",
     event => {
@@ -1637,6 +1734,7 @@ function setupEvents() {
     }
   );
 
+  // Close dialog
   elements.closeDialog?.addEventListener(
     "click",
     () => {
@@ -1653,6 +1751,7 @@ function setupEvents() {
     }
   );
 
+  // Connection changes
   window.addEventListener(
     "online",
     updateConnectionState
@@ -1663,6 +1762,7 @@ function setupEvents() {
     updateConnectionState
   );
 
+  // PWA installation prompt
   window.addEventListener(
     "beforeinstallprompt",
     event => {
@@ -1681,6 +1781,11 @@ function setupEvents() {
     installApplication
   );
 }
+
+
+/* =========================================
+   HISTORY AND SAVED WORD ACTIONS
+   ========================================= */
 
 function handlePersonalListClick(event, collection) {
   const button = event.target.closest(
@@ -1779,6 +1884,7 @@ function registerServiceWorker() {
    START APPLICATION
    ========================================= */
 
+updateAlphabetButtons();
 setupEvents();
 setupAutocomplete();
 updateConnectionState();
