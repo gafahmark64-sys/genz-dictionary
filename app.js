@@ -1,16 +1,18 @@
 
 "use strict";
 
-/* =========================================================
-   GENZ DICTIONARY
-   Main application engine
-   ========================================================= */
+/* =========================================
+   GENZ DICTIONARY — APPLICATION ENGINE
+   ========================================= */
 
 const CONFIG = {
   entriesFile: "data/entries.json",
   categoriesFile: "data/categories.json",
   entriesPerPage: 12,
-  cacheName: "genz-dictionary-v1"
+  cacheName: "genz-dictionary-v1",
+  historyKey: "genz_dictionary_history_v1",
+  savedKey: "genz_dictionary_saved_v1",
+  maximumHistory: 200
 };
 
 const state = {
@@ -22,43 +24,75 @@ const state = {
   category: "all",
   level: "all",
   usage: "all",
-  region: "all"
+  region: "all",
+  history: [],
+  saved: [],
+  currentEntry: null,
+  activeTab: "dictionary"
 };
 
 const elements = {
   connectionState: document.getElementById("connectionState"),
   installButton: document.getElementById("installButton"),
+
   searchInput: document.getElementById("searchInput"),
   clearSearch: document.getElementById("clearSearch"),
+
   categoryFilter: document.getElementById("categoryFilter"),
   levelFilter: document.getElementById("levelFilter"),
   usageFilter: document.getElementById("usageFilter"),
   regionFilter: document.getElementById("regionFilter"),
   resetFilters: document.getElementById("resetFilters"),
+
   resultCount: document.getElementById("resultCount"),
   statusMessage: document.getElementById("statusMessage"),
   entriesGrid: document.getElementById("entriesGrid"),
   pagination: document.getElementById("pagination"),
+
   entryDialog: document.getElementById("entryDialog"),
   dialogContent: document.getElementById("dialogContent"),
+  dialogActions: document.getElementById("dialogActions"),
   closeDialog: document.getElementById("closeDialog"),
+
+  dictionaryTab: document.getElementById("dictionaryTab"),
+  historyTab: document.getElementById("historyTab"),
+  savedTab: document.getElementById("savedTab"),
+
+  dictionaryPanel: document.getElementById("dictionaryPanel"),
+  historyPanel: document.getElementById("historyPanel"),
+  savedPanel: document.getElementById("savedPanel"),
+
+  historyCount: document.getElementById("historyCount"),
+  savedCount: document.getElementById("savedCount"),
+
+  historyList: document.getElementById("historyList"),
+  savedList: document.getElementById("savedList"),
+
+  clearHistory: document.getElementById("clearHistory"),
+  clearSaved: document.getElementById("clearSaved"),
+
   datasetVersion: document.getElementById("datasetVersion")
 };
 
-let installPrompt = null;
+let deferredInstallPrompt = null;
 
-/* -------------------------
-   General helpers
-------------------------- */
+
+/* =========================================
+   GENERAL HELPERS
+   ========================================= */
 
 function asArray(value) {
   if (Array.isArray(value)) return value;
-  if (value === undefined || value === null || value === "") return [];
+  if (value === null || value === undefined || value === "") return [];
   return [value];
 }
 
 function normalise(value) {
-  return String(value ?? "").trim().toLowerCase();
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 }
 
 function unique(values) {
@@ -66,164 +100,359 @@ function unique(values) {
 }
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
+  return String(value ?? "").replace(/[&<>"']/g, character => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
 
-function getCategories(entry) {
-  return asArray(entry.categories ?? entry.languageCategories);
-}
-
-function getLevel(entry) {
-  return entry.level ?? "Unclassified";
-}
-
-function getStatus(entry) {
-  return entry.reviewStatus ?? entry.status ?? "Unreviewed";
-}
-
-function getOrigin(entry) {
-  return entry.origin ?? {};
-}
-
-function getGuidance(entry) {
-  return entry.guidance ?? {};
+    return entities[character];
+  });
 }
 
 function showStatus(message, isError = false) {
   if (!elements.statusMessage) return;
 
   elements.statusMessage.textContent = message;
-  elements.statusMessage.dataset.state = isError ? "error" : "normal";
+  elements.statusMessage.style.color = isError
+    ? "#d9a2a2"
+    : "#e4cb91";
 }
 
-/* -------------------------
-   Data loading
-------------------------- */
+function getCategories(entry) {
+  return asArray(entry.categories)
+    .map(item => typeof item === "object" ? item.name : item)
+    .filter(Boolean);
+}
+
+function getLevel(entry) {
+  return entry.level || "Unspecified";
+}
+
+function getStatus(entry) {
+  return entry.reviewStatus || "Unspecified";
+}
+
+function getOrigin(entry) {
+  return entry.origin || {};
+}
+
+function getGuidance(entry) {
+  return entry.guidance || {};
+}
+
+function getEntryById(id) {
+  return state.entries.find(entry => entry.id === id);
+}
+
+function getEntryTerm(entry) {
+  return entry?.term || "Untitled entry";
+}
+
+function renderList(items) {
+  const values = asArray(items)
+    .map(item => {
+      if (typeof item === "object" && item !== null) {
+        return item.term || item.text || item.name || item.description || "";
+      }
+
+      return item;
+    })
+    .filter(Boolean);
+
+  if (!values.length) {
+    return "<p>Not provided.</p>";
+  }
+
+  return `
+    <ul>
+      ${values.map(value => `<li>${escapeHTML(value)}</li>`).join("")}
+    </ul>
+  `;
+}
+
+
+/* =========================================
+   LOCAL STORAGE
+   ========================================= */
+
+function readLocalList(key) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+
+    return Array.isArray(stored)
+      ? stored.filter(item => typeof item === "string")
+      : [];
+  } catch (error) {
+    console.warn("Could not read local collection:", error);
+    return [];
+  }
+}
+
+function writeLocalList(key, values) {
+  try {
+    localStorage.setItem(key, JSON.stringify(values));
+    return true;
+  } catch (error) {
+    console.warn("Could not save local collection:", error);
+    showStatus(
+      "Your browser could not save this change. Check available device storage.",
+      true
+    );
+    return false;
+  }
+}
+
+function loadPersonalCollections() {
+  state.history = readLocalList(CONFIG.historyKey);
+  state.saved = readLocalList(CONFIG.savedKey);
+
+  state.history = unique(
+    state.history.filter(id => getEntryById(id))
+  );
+
+  state.saved = unique(
+    state.saved.filter(id => getEntryById(id))
+  );
+
+  writeLocalList(CONFIG.historyKey, state.history);
+  writeLocalList(CONFIG.savedKey, state.saved);
+
+  renderPersonalCollections();
+}
+
+function addToHistory(entry) {
+  if (!entry?.id) return;
+
+  state.history = [
+    entry.id,
+    ...state.history.filter(id => id !== entry.id)
+  ].slice(0, CONFIG.maximumHistory);
+
+  writeLocalList(CONFIG.historyKey, state.history);
+  renderPersonalCollections();
+}
+
+function addToSaved(entry) {
+  if (!entry?.id) return;
+
+  if (state.saved.includes(entry.id)) {
+    showStatus("This word is already in your Saved Words.");
+    return;
+  }
+
+  state.saved.unshift(entry.id);
+
+  writeLocalList(CONFIG.savedKey, state.saved);
+  renderPersonalCollections();
+
+  showStatus("Word added to Saved Words.");
+}
+
+function removeFromHistory(id) {
+  state.history = state.history.filter(item => item !== id);
+
+  writeLocalList(CONFIG.historyKey, state.history);
+  renderPersonalCollections();
+}
+
+function removeFromSaved(id) {
+  state.saved = state.saved.filter(item => item !== id);
+
+  writeLocalList(CONFIG.savedKey, state.saved);
+  renderPersonalCollections();
+}
+
+function clearHistory() {
+  if (!state.history.length) {
+    showStatus("Your history is already empty.");
+    return;
+  }
+
+  if (!window.confirm("Clear your entire search history?")) return;
+
+  state.history = [];
+
+  writeLocalList(CONFIG.historyKey, state.history);
+  renderPersonalCollections();
+
+  showStatus("Search history cleared.");
+}
+
+function clearSaved() {
+  if (!state.saved.length) {
+    showStatus("Your Saved Words collection is already empty.");
+    return;
+  }
+
+  if (!window.confirm("Remove all words from Saved Words?")) return;
+
+  state.saved = [];
+
+  writeLocalList(CONFIG.savedKey, state.saved);
+  renderPersonalCollections();
+
+  showStatus("Saved Words collection cleared.");
+}
+
+
+/* =========================================
+   DATA LOADING
+   ========================================= */
 
 async function loadJSON(path) {
   const response = await fetch(path, { cache: "no-cache" });
 
   if (!response.ok) {
-    throw new Error(`Could not load ${path} (${response.status}).`);
+    throw new Error(`Could not load ${path}: ${response.status}`);
   }
 
   return response.json();
 }
 
 async function initialise() {
-  try {
-    showStatus("Loading the dictionary...");
+  showStatus("Loading dictionary...");
 
+  try {
     const [entriesData, categoriesData] = await Promise.all([
       loadJSON(CONFIG.entriesFile),
       loadJSON(CONFIG.categoriesFile).catch(() => [])
     ]);
 
-    const entries = Array.isArray(entriesData)
+    state.entries = Array.isArray(entriesData)
       ? entriesData
-      : entriesData.entries;
+      : asArray(entriesData.entries);
 
-    if (!Array.isArray(entries)) {
-      throw new Error("The entries file must contain an entries array.");
-    }
+    state.categories = Array.isArray(categoriesData)
+      ? categoriesData
+      : asArray(categoriesData.categories);
 
-    state.entries = entries.filter(entry =>
+    state.entries = state.entries.filter(entry =>
       entry &&
+      typeof entry.id === "string" &&
       typeof entry.term === "string" &&
       typeof entry.definition === "string"
     );
 
-    state.categories = Array.isArray(categoriesData)
-      ? categoriesData
-      : categoriesData.categories ?? [];
-
-    if (elements.datasetVersion) {
-      elements.datasetVersion.textContent =
-        entriesData.version ?? "Initial release";
+    if (!state.entries.length) {
+      throw new Error("No valid dictionary entries were found.");
     }
 
+    loadPersonalCollections();
     populateFilters();
     updateResults();
 
+    if (elements.datasetVersion) {
+      elements.datasetVersion.textContent =
+        `Dataset ${entriesData.version || "available"}`;
+    }
+
     showStatus(
-      state.entries.length
-        ? "Dictionary loaded successfully."
-        : "The dictionary is ready, but no entries have been added yet."
+      `${state.entries.length.toLocaleString()} dictionary entries loaded.`
     );
 
   } catch (error) {
-    console.error("GENZ Dictionary:", error);
+    console.error("Dictionary loading error:", error);
 
     showStatus(
-      "The dictionary could not load. Check that data/entries.json and data/categories.json exist and contain valid JSON.",
+      "The dictionary could not load. Check your connection and dataset files.",
       true
     );
 
     if (elements.entriesGrid) {
-      elements.entriesGrid.innerHTML =
-        '<p class="empty-state">Dictionary data is currently unavailable.</p>';
+      elements.entriesGrid.innerHTML = `
+        <p class="empty-state">
+          Dictionary data is currently unavailable.
+          Please try again when the data files are accessible.
+        </p>
+      `;
     }
   }
 }
 
-/* -------------------------
-   Filter preparation
-------------------------- */
 
-function addOptions(select, values, placeholder) {
-  if (!select) return;
+/* =========================================
+   FILTERS
+   ========================================= */
 
-  select.innerHTML = "";
+function collectEntryValues(field) {
+  return state.entries.flatMap(entry => {
+    if (field === "categories") return getCategories(entry);
 
-  const defaultOption = document.createElement("option");
-  defaultOption.value = "all";
-  defaultOption.textContent = placeholder;
-  select.appendChild(defaultOption);
-
-  values.forEach(value => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    select.appendChild(option);
+    return asArray(entry[field]);
   });
 }
 
-function populateFilters() {
-  const categories = unique([
-    ...state.categories.map(category =>
-      typeof category === "string" ? category : category.name
-    ),
-    ...state.entries.flatMap(getCategories)
-  ]).sort();
+function populateSelect(select, values, defaultLabel) {
+  if (!select) return;
 
-  const levels = unique(state.entries.map(getLevel)).sort();
+  const currentValue = select.value || "all";
 
-  const usages = unique(
-    state.entries.flatMap(entry => asArray(entry.usageCategories))
-  ).sort();
+  select.innerHTML = `
+    <option value="all">${escapeHTML(defaultLabel)}</option>
+    ${unique(values.map(String))
+      .sort((a, b) => a.localeCompare(b))
+      .map(value => `
+        <option value="${escapeHTML(value)}">
+          ${escapeHTML(value)}
+        </option>
+      `)
+      .join("")}
+  `;
 
-  const regions = unique(
-    state.entries.flatMap(entry => asArray(entry.regions))
-  ).sort();
-
-  addOptions(elements.categoryFilter, categories, "All categories");
-  addOptions(elements.levelFilter, levels, "All levels");
-  addOptions(elements.usageFilter, usages, "All usage types");
-  addOptions(elements.regionFilter, regions, "All regions");
+  if ([...select.options].some(option => option.value === currentValue)) {
+    select.value = currentValue;
+  }
 }
 
-/* -------------------------
-   Searching and filtering
-------------------------- */
+function populateFilters() {
+  const categoryValues = [
+    ...state.categories.map(item =>
+      typeof item === "object"
+        ? item.name || item.title || ""
+        : item
+    ),
+    ...collectEntryValues("categories")
+  ];
+
+  populateSelect(
+    elements.categoryFilter,
+    categoryValues,
+    "All categories"
+  );
+
+  populateSelect(
+    elements.levelFilter,
+    collectEntryValues("level"),
+    "All levels"
+  );
+
+  populateSelect(
+    elements.usageFilter,
+    collectEntryValues("usageCategories"),
+    "All usage types"
+  );
+
+  populateSelect(
+    elements.regionFilter,
+    collectEntryValues("regions"),
+    "All regions"
+  );
+}
+
+
+/* =========================================
+   SEARCH AND FILTERING
+   ========================================= */
 
 function entryMatchesSearch(entry, query) {
   if (!query) return true;
+
+  const origin = getOrigin(entry);
+  const guidance = getGuidance(entry);
 
   const searchable = [
     entry.term,
@@ -231,7 +460,10 @@ function entryMatchesSearch(entry, query) {
     entry.partOfSpeech,
     entry.pronunciation,
     entry.context,
-    entry.origin?.description,
+    origin.description,
+    origin.confidence,
+    guidance.sensitivity,
+    guidance.faithBased,
     ...asArray(entry.examples),
     ...asArray(entry.synonyms),
     ...asArray(entry.antonyms),
@@ -239,98 +471,136 @@ function entryMatchesSearch(entry, query) {
     ...asArray(entry.regions),
     ...asArray(entry.generation),
     ...asArray(entry.usageCategories)
-  ].join(" ");
+  ].map(item => {
+    if (typeof item === "object" && item !== null) {
+      return Object.values(item).join(" ");
+    }
 
-  return normalise(searchable).includes(query);
+    return String(item ?? "");
+  }).join(" ");
+
+  return normalise(searchable).includes(normalise(query));
+}
+
+function entryMatchesFilters(entry) {
+  if (
+    state.category !== "all" &&
+    !getCategories(entry).includes(state.category)
+  ) {
+    return false;
+  }
+
+  if (
+    state.level !== "all" &&
+    getLevel(entry) !== state.level
+  ) {
+    return false;
+  }
+
+  if (
+    state.usage !== "all" &&
+    !asArray(entry.usageCategories).includes(state.usage)
+  ) {
+    return false;
+  }
+
+  if (
+    state.region !== "all" &&
+    !asArray(entry.regions).includes(state.region)
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
 function updateResults() {
-  const query = normalise(state.search);
+  state.search = elements.searchInput?.value.trim() || "";
+  state.category = elements.categoryFilter?.value || "all";
+  state.level = elements.levelFilter?.value || "all";
+  state.usage = elements.usageFilter?.value || "all";
+  state.region = elements.regionFilter?.value || "all";
 
-  state.filteredEntries = state.entries.filter(entry => {
-    const matchesSearch = entryMatchesSearch(entry, query);
-
-    const matchesCategory =
-      state.category === "all" ||
-      getCategories(entry).some(item =>
-        normalise(item) === normalise(state.category)
-      );
-
-    const matchesLevel =
-      state.level === "all" ||
-      normalise(getLevel(entry)) === normalise(state.level);
-
-    const matchesUsage =
-      state.usage === "all" ||
-      asArray(entry.usageCategories).some(item =>
-        normalise(item) === normalise(state.usage)
-      );
-
-    const matchesRegion =
-      state.region === "all" ||
-      asArray(entry.regions).some(item =>
-        normalise(item) === normalise(state.region)
-      );
-
-    return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesLevel &&
-      matchesUsage &&
-      matchesRegion
+  state.filteredEntries = state.entries
+    .filter(entry =>
+      entryMatchesSearch(entry, state.search) &&
+      entryMatchesFilters(entry)
+    )
+    .sort((a, b) =>
+      a.term.localeCompare(b.term, undefined, {
+        sensitivity: "base"
+      })
     );
-  });
-
-  state.filteredEntries.sort((a, b) =>
-    a.term.localeCompare(b.term)
-  );
 
   state.currentPage = 1;
+
   renderEntries();
 }
 
-/* -------------------------
-   Entry cards
-------------------------- */
 
-function createEntryCard(entry, index) {
-  const card = document.createElement("article");
-  card.className = "entry-card";
+/* =========================================
+   SEARCH RESULT CARDS
+   ========================================= */
 
-  const categories = getCategories(entry);
-  const regions = asArray(entry.regions);
+function createEntryCard(entry) {
+  const categories = getCategories(entry).slice(0, 3);
+  const regions = asArray(entry.regions).slice(0, 2);
 
-  card.innerHTML = `
-    <div class="entry-card-top">
-      <span class="entry-number">${escapeHTML(entry.id ?? `ENTRY-${index + 1}`)}</span>
-      <span class="entry-status">${escapeHTML(getStatus(entry))}</span>
-    </div>
+  const canCopy = Boolean(state.search);
 
-    <h3>${escapeHTML(entry.term)}</h3>
+  return `
+    <article class="entry-card" data-entry-id="${escapeHTML(entry.id)}">
 
-    ${entry.partOfSpeech
-      ? `<p class="part-of-speech">${escapeHTML(entry.partOfSpeech)}</p>`
-      : ""}
+      <div class="entry-card-top">
+        <span class="entry-number">
+          ${escapeHTML(entry.id)}
+        </span>
 
-    <p class="entry-definition">${escapeHTML(entry.definition)}</p>
+        <span class="entry-status">
+          ${escapeHTML(getLevel(entry))}
+        </span>
+      </div>
 
-    <div class="entry-tags">
-      ${categories.slice(0, 3).map(category =>
-        `<span>${escapeHTML(category)}</span>`
-      ).join("")}
-    </div>
+      <h3>${escapeHTML(entry.term)}</h3>
 
-    <div class="entry-card-bottom">
-      <span>${escapeHTML(regions.slice(0, 2).join(", ") || "Global")}</span>
-      <button type="button" class="entry-open">Explore entry</button>
-    </div>
+      <p>
+        ${escapeHTML(entry.partOfSpeech || "Word or expression")}
+      </p>
+
+      <div class="entry-tags">
+        ${categories.map(category => `
+          <span class="tag">${escapeHTML(category)}</span>
+        `).join("")}
+
+        ${regions.map(region => `
+          <span class="tag">${escapeHTML(region)}</span>
+        `).join("")}
+      </div>
+
+      <div class="entry-card-bottom">
+
+        <button
+          class="entry-open"
+          type="button"
+          data-action="open"
+          data-id="${escapeHTML(entry.id)}">
+          Explore entry
+        </button>
+
+        ${canCopy ? `
+          <button
+            class="copy-word-button"
+            type="button"
+            data-action="copy"
+            data-id="${escapeHTML(entry.id)}">
+            Copy word
+          </button>
+        ` : ""}
+
+      </div>
+
+    </article>
   `;
-
-  card.querySelector(".entry-open").addEventListener("click", () => {
-    openEntry(entry);
-  });
-
-  return card;
 }
 
 function renderEntries() {
@@ -342,246 +612,522 @@ function renderEntries() {
     Math.ceil(total / CONFIG.entriesPerPage)
   );
 
-  state.currentPage = Math.min(state.currentPage, totalPages);
-
   const start = (state.currentPage - 1) * CONFIG.entriesPerPage;
   const pageEntries = state.filteredEntries.slice(
     start,
     start + CONFIG.entriesPerPage
   );
 
-  elements.entriesGrid.innerHTML = "";
-
   if (elements.resultCount) {
     elements.resultCount.textContent =
-      `${total} ${total === 1 ? "entry" : "entries"} found`;
+      `${total.toLocaleString()} result${total === 1 ? "" : "s"}`;
   }
 
-  if (!pageEntries.length) {
-    elements.entriesGrid.innerHTML =
-      '<p class="empty-state">No matching entries found. Try another search or filter.</p>';
-  } else {
-    pageEntries.forEach((entry, index) => {
-      elements.entriesGrid.appendChild(
-        createEntryCard(entry, start + index)
-      );
-    });
+  if (!total) {
+    elements.entriesGrid.innerHTML = `
+      <p class="empty-state">
+        No matching entries found. Try another word or adjust your filters.
+      </p>
+    `;
+
+    elements.pagination.innerHTML = "";
+    return;
   }
+
+  elements.entriesGrid.innerHTML = pageEntries
+    .map(createEntryCard)
+    .join("");
 
   renderPagination(totalPages);
 }
 
-/* -------------------------
-   Pagination
-------------------------- */
-
 function renderPagination(totalPages) {
   if (!elements.pagination) return;
 
-  elements.pagination.innerHTML = "";
+  if (totalPages <= 1) {
+    elements.pagination.innerHTML = "";
+    return;
+  }
 
-  if (totalPages <= 1) return;
+  let html = `
+    <button
+      type="button"
+      data-page="${state.currentPage - 1}"
+      ${state.currentPage === 1 ? "disabled" : ""}>
+      Previous
+    </button>
+  `;
 
-  const previous = document.createElement("button");
-  previous.type = "button";
-  previous.textContent = "Previous";
-  previous.disabled = state.currentPage === 1;
-  previous.addEventListener("click", () => changePage(-1));
+  for (let page = 1; page <= totalPages; page++) {
+    html += `
+      <button
+        type="button"
+        data-page="${page}"
+        class="${page === state.currentPage ? "active" : ""}"
+        ${page === state.currentPage ? 'aria-current="page"' : ""}>
+        ${page}
+      </button>
+    `;
+  }
 
-  const pageLabel = document.createElement("span");
-  pageLabel.textContent =
-    `Page ${state.currentPage} of ${totalPages}`;
+  html += `
+    <button
+      type="button"
+      data-page="${state.currentPage + 1}"
+      ${state.currentPage === totalPages ? "disabled" : ""}>
+      Next
+    </button>
+  `;
 
-  const next = document.createElement("button");
-  next.type = "button";
-  next.textContent = "Next";
-  next.disabled = state.currentPage === totalPages;
-  next.addEventListener("click", () => changePage(1));
-
-  elements.pagination.append(previous, pageLabel, next);
+  elements.pagination.innerHTML = html;
 }
 
-function changePage(direction) {
+function changePage(page) {
   const totalPages = Math.max(
     1,
     Math.ceil(state.filteredEntries.length / CONFIG.entriesPerPage)
   );
 
-  state.currentPage = Math.max(
-    1,
-    Math.min(totalPages, state.currentPage + direction)
-  );
+  if (page < 1 || page > totalPages) return;
 
+  state.currentPage = page;
   renderEntries();
+
+  document.querySelector(".results-section")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/* -------------------------
-   Full entry details
-------------------------- */
 
-function renderList(items) {
-  const values = asArray(items);
-
-  if (!values.length) {
-    return "<p>Not available in this entry.</p>";
-  }
-
-  return `<ul>${values.map(item =>
-    `<li>${escapeHTML(item)}</li>`
-  ).join("")}</ul>`;
-}
+/* =========================================
+   ENTRY DETAILS
+   ========================================= */
 
 function openEntry(entry) {
-  if (!elements.entryDialog || !elements.dialogContent) return;
+  if (!entry || !elements.entryDialog) return;
+
+  state.currentEntry = entry;
+
+  addToHistory(entry);
+  renderDialogActions(entry);
 
   const origin = getOrigin(entry);
   const guidance = getGuidance(entry);
 
-  const examples = renderList(entry.examples);
-  const synonyms = renderList(entry.synonyms);
-  const antonyms = renderList(entry.antonyms);
-  const generations = renderList(entry.generation);
-  const categories = renderList(getCategories(entry));
-  const regions = renderList(entry.regions);
-  const alternatives = renderList(guidance.alternatives);
+  const examples = asArray(entry.examples);
+  const categories = getCategories(entry);
+  const regions = asArray(entry.regions);
+  const generations = asArray(entry.generation);
+  const usage = asArray(entry.usageCategories);
+
+  const exampleHTML = examples.length
+    ? `<ul>${examples.map(example => {
+        if (typeof example === "object" && example !== null) {
+          const sentence = example.sentence || example.text || "";
+          const note = example.note || example.context || "";
+
+          return `
+            <li>
+              ${escapeHTML(sentence)}
+              ${note ? `<p>${escapeHTML(note)}</p>` : ""}
+            </li>
+          `;
+        }
+
+        return `<li>${escapeHTML(example)}</li>`;
+      }).join("")}</ul>`
+    : "<p>No examples provided.</p>";
 
   elements.dialogContent.innerHTML = `
-    <div class="dialog-entry">
-      <p class="entry-number">${escapeHTML(entry.id ?? "Dictionary entry")}</p>
+    <p class="eyebrow">
+      ${escapeHTML(entry.id || "DICTIONARY ENTRY")}
+    </p>
 
-      <h2>${escapeHTML(entry.term)}</h2>
+    <h2>${escapeHTML(entry.term)}</h2>
 
-      ${entry.partOfSpeech
-        ? `<p><strong>Part of speech:</strong> ${escapeHTML(entry.partOfSpeech)}</p>`
-        : ""}
+    <p>
+      <strong>Part of speech:</strong>
+      ${escapeHTML(entry.partOfSpeech || "Not specified")}
+    </p>
 
-      ${entry.pronunciation
-        ? `<p><strong>Pronunciation:</strong> ${escapeHTML(entry.pronunciation)}</p>`
-        : ""}
+    <p>
+      <strong>Pronunciation:</strong>
+      ${escapeHTML(entry.pronunciation || "Not provided")}
+    </p>
 
-      <section>
-        <h3>Definition</h3>
-        <p>${escapeHTML(entry.definition)}</p>
-      </section>
+    <h3>Definition</h3>
+    <p>${escapeHTML(entry.definition)}</p>
 
-      <section>
-        <h3>Example usage</h3>
-        ${examples}
-      </section>
+    <h3>Examples</h3>
+    ${exampleHTML}
 
-      <section>
-        <h3>Categories</h3>
-        ${categories}
-      </section>
+    <h3>Categories</h3>
+    ${renderList(categories)}
 
-      <section>
-        <h3>Regions</h3>
-        ${regions}
-      </section>
+    <h3>Regions</h3>
+    ${renderList(regions)}
 
-      <section>
-        <h3>Generations</h3>
-        ${generations}
-      </section>
+    <h3>Generations</h3>
+    ${renderList(generations)}
 
-      <section>
-        <h3>Usage context</h3>
-        <p>${escapeHTML(entry.context ?? "No additional context supplied.")}</p>
-      </section>
+    <h3>Usage context</h3>
+    ${entry.context
+      ? `<p>${escapeHTML(entry.context)}</p>`
+      : "<p>Not provided.</p>"}
 
-      <section>
-        <h3>Synonyms and related expressions</h3>
-        ${synonyms}
-      </section>
+    <h3>Usage categories</h3>
+    ${renderList(usage)}
 
-      <section>
-        <h3>Antonyms</h3>
-        ${antonyms}
-      </section>
+    <h3>Synonyms and related expressions</h3>
+    ${renderList(entry.synonyms)}
 
-      <section>
-        <h3>Origin and etymology</h3>
-        <p>${escapeHTML(origin.description ?? entry.origin ?? "Origin not established.")}</p>
-        <p><strong>Confidence:</strong> ${escapeHTML(origin.confidence ?? "Unknown")}</p>
-      </section>
+    <h3>Antonyms</h3>
+    ${renderList(entry.antonyms)}
 
-      <section>
-        <h3>Usage guidance</h3>
-        <p>${escapeHTML(guidance.sensitivity ?? "No special sensitivity note recorded.")}</p>
-        ${guidance.faithBased
-          ? `<p><strong>Faith-based note:</strong> ${escapeHTML(guidance.faithBased)}</p>`
-          : ""}
-        ${guidance.alternatives
-          ? `<h4>Possible alternatives</h4>${alternatives}`
-          : ""}
-      </section>
+    <h3>Origin and etymology</h3>
 
-      <section>
-        <h3>Editorial status</h3>
-        <p>${escapeHTML(getStatus(entry))}</p>
-      </section>
-    </div>
+    <p>
+      ${escapeHTML(origin.description || "Origin not established.")}
+    </p>
+
+    <p>
+      <strong>Confidence:</strong>
+      ${escapeHTML(origin.confidence || "Not specified")}
+    </p>
+
+    <h3>Usage guidance</h3>
+
+    ${guidance.sensitivity
+      ? `<p><strong>Sensitivity:</strong> ${escapeHTML(guidance.sensitivity)}</p>`
+      : ""}
+
+    ${guidance.faithBased
+      ? `<p><strong>Faith-based note:</strong> ${escapeHTML(guidance.faithBased)}</p>`
+      : ""}
+
+    <h3>Suggested alternatives</h3>
+    ${renderList(guidance.alternatives)}
+
+    <h3>Editorial status</h3>
+    <p>${escapeHTML(getStatus(entry))}</p>
   `;
 
-  if (!elements.entryDialog.open) {
-    elements.entryDialog.showModal();
+  elements.entryDialog.showModal();
+}
+
+function renderDialogActions(entry) {
+  if (!elements.dialogActions) return;
+
+  const isSaved = state.saved.includes(entry.id);
+
+  elements.dialogActions.innerHTML = `
+    <button
+      class="button button-outline"
+      type="button"
+      data-dialog-action="copy">
+      Copy word
+    </button>
+
+    <button
+      class="button"
+      type="button"
+      data-dialog-action="save">
+      ${isSaved ? "Already saved" : "Save word"}
+    </button>
+  `;
+}
+
+
+/* =========================================
+   HISTORY AND SAVED WORDS DISPLAY
+   ========================================= */
+
+function createPersonalCard(entry, collection) {
+  const isHistory = collection === "history";
+
+  return `
+    <article class="personal-card" data-entry-id="${escapeHTML(entry.id)}">
+
+      <div class="personal-card-top">
+        <span class="entry-number">
+          ${escapeHTML(entry.id)}
+        </span>
+
+        <span class="entry-status">
+          ${isHistory ? "Previously searched" : "Saved word"}
+        </span>
+      </div>
+
+      <h3>${escapeHTML(entry.term)}</h3>
+
+      <p>
+        ${escapeHTML(entry.partOfSpeech || "Word or expression")}
+      </p>
+
+      <div class="personal-card-actions">
+
+        <button
+          class="personal-open"
+          type="button"
+          data-action="open"
+          data-id="${escapeHTML(entry.id)}">
+          View entry
+        </button>
+
+        <button
+          class="remove-item-button"
+          type="button"
+          data-action="remove-${collection}"
+          data-id="${escapeHTML(entry.id)}">
+          Remove
+        </button>
+
+      </div>
+
+    </article>
+  `;
+}
+
+function renderCollection(listElement, ids, collection, emptyMessage) {
+  if (!listElement) return;
+
+  const entries = ids
+    .map(getEntryById)
+    .filter(Boolean);
+
+  if (!entries.length) {
+    listElement.innerHTML = `
+      <p class="empty-state">
+        ${escapeHTML(emptyMessage)}
+      </p>
+    `;
+
+    return;
+  }
+
+  listElement.innerHTML = entries
+    .map(entry => createPersonalCard(entry, collection))
+    .join("");
+}
+
+function renderPersonalCollections() {
+  renderCollection(
+    elements.historyList,
+    state.history,
+    "history",
+    "Your search history will appear here."
+  );
+
+  renderCollection(
+    elements.savedList,
+    state.saved,
+    "saved",
+    "You have not saved any words yet."
+  );
+
+  if (elements.historyCount) {
+    elements.historyCount.textContent = state.history.length;
+  }
+
+  if (elements.savedCount) {
+    elements.savedCount.textContent = state.saved.length;
   }
 }
 
-/* -------------------------
-   Event listeners
-------------------------- */
+
+/* =========================================
+   NAVIGATION
+   ========================================= */
+
+function switchTab(tab) {
+  const validTabs = ["dictionary", "history", "saved"];
+
+  if (!validTabs.includes(tab)) return;
+
+  state.activeTab = tab;
+
+  const tabs = {
+    dictionary: elements.dictionaryTab,
+    history: elements.historyTab,
+    saved: elements.savedTab
+  };
+
+  const panels = {
+    dictionary: elements.dictionaryPanel,
+    history: elements.historyPanel,
+    saved: elements.savedPanel
+  };
+
+  Object.entries(tabs).forEach(([name, button]) => {
+    if (!button) return;
+
+    const active = name === tab;
+
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+
+  Object.entries(panels).forEach(([name, panel]) => {
+    if (!panel) return;
+
+    panel.hidden = name !== tab;
+  });
+
+  if (tab === "history" || tab === "saved") {
+    renderPersonalCollections();
+  }
+}
+
+
+/* =========================================
+   COPY FUNCTIONALITY
+   ========================================= */
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const temporary = document.createElement("textarea");
+
+      temporary.value = text;
+      temporary.style.position = "fixed";
+      temporary.style.opacity = "0";
+
+      document.body.appendChild(temporary);
+      temporary.select();
+
+      const successful = document.execCommand("copy");
+      temporary.remove();
+
+      if (!successful) {
+        throw new Error("Copy command was unsuccessful.");
+      }
+    }
+
+    showStatus("Copied successfully.");
+  } catch (error) {
+    console.warn("Copy failed:", error);
+    showStatus("Copy was unavailable on this device.", true);
+  }
+}
+
+
+/* =========================================
+   EVENT HANDLING
+   ========================================= */
 
 function setupEvents() {
-  elements.searchInput?.addEventListener("input", event => {
-    state.search = event.target.value;
-    updateResults();
+  elements.searchInput?.addEventListener("input", updateResults);
+
+  elements.searchInput?.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+
+    event.preventDefault();
+
+    const query = elements.searchInput.value.trim();
+
+    if (!query) return;
+
+    const exactMatch = state.filteredEntries.find(entry =>
+      normalise(entry.term) === normalise(query)
+    );
+
+    if (exactMatch) {
+      addToHistory(exactMatch);
+      showStatus(`Added "${exactMatch.term}" to your search history.`);
+    } else {
+      showStatus("Open a matching result to add that word to your history.");
+    }
   });
 
   elements.clearSearch?.addEventListener("click", () => {
-    if (elements.searchInput) {
-      elements.searchInput.value = "";
-    }
-
-    state.search = "";
+    elements.searchInput.value = "";
     updateResults();
-    elements.searchInput?.focus();
+    elements.searchInput.focus();
   });
 
-  elements.categoryFilter?.addEventListener("change", event => {
-    state.category = event.target.value;
-    updateResults();
-  });
-
-  elements.levelFilter?.addEventListener("change", event => {
-    state.level = event.target.value;
-    updateResults();
-  });
-
-  elements.usageFilter?.addEventListener("change", event => {
-    state.usage = event.target.value;
-    updateResults();
-  });
-
-  elements.regionFilter?.addEventListener("change", event => {
-    state.region = event.target.value;
-    updateResults();
+  [
+    elements.categoryFilter,
+    elements.levelFilter,
+    elements.usageFilter,
+    elements.regionFilter
+  ].forEach(select => {
+    select?.addEventListener("change", updateResults);
   });
 
   elements.resetFilters?.addEventListener("click", () => {
-    state.search = "";
-    state.category = "all";
-    state.level = "all";
-    state.usage = "all";
-    state.region = "all";
-
-    if (elements.searchInput) elements.searchInput.value = "";
-    if (elements.categoryFilter) elements.categoryFilter.value = "all";
-    if (elements.levelFilter) elements.levelFilter.value = "all";
-    if (elements.usageFilter) elements.usageFilter.value = "all";
-    if (elements.regionFilter) elements.regionFilter.value = "all";
+    [
+      elements.categoryFilter,
+      elements.levelFilter,
+      elements.usageFilter,
+      elements.regionFilter
+    ].forEach(select => {
+      if (select) select.value = "all";
+    });
 
     updateResults();
+  });
+
+  elements.entriesGrid?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const entry = getEntryById(button.dataset.id);
+    if (!entry) return;
+
+    if (button.dataset.action === "open") {
+      openEntry(entry);
+    }
+
+    if (button.dataset.action === "copy") {
+      copyText(entry.term);
+    }
+  });
+
+  elements.pagination?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-page]");
+    if (!button || button.disabled) return;
+
+    changePage(Number(button.dataset.page));
+  });
+
+  elements.historyList?.addEventListener("click", event => {
+    handlePersonalListClick(event, "history");
+  });
+
+  elements.savedList?.addEventListener("click", event => {
+    handlePersonalListClick(event, "saved");
+  });
+
+  elements.dictionaryTab?.addEventListener("click", () => {
+    switchTab("dictionary");
+  });
+
+  elements.historyTab?.addEventListener("click", () => {
+    switchTab("history");
+  });
+
+  elements.savedTab?.addEventListener("click", () => {
+    switchTab("saved");
+  });
+
+  elements.clearHistory?.addEventListener("click", clearHistory);
+  elements.clearSaved?.addEventListener("click", clearSaved);
+
+  elements.dialogActions?.addEventListener("click", event => {
+    const button = event.target.closest("button[data-dialog-action]");
+    if (!button || !state.currentEntry) return;
+
+    const action = button.dataset.dialogAction;
+
+    if (action === "copy") {
+      copyText(state.currentEntry.term);
+    }
+
+    if (action === "save") {
+      addToSaved(state.currentEntry);
+      renderDialogActions(state.currentEntry);
+    }
   });
 
   elements.closeDialog?.addEventListener("click", () => {
@@ -599,53 +1145,91 @@ function setupEvents() {
 
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
-    installPrompt = event;
+    deferredInstallPrompt = event;
 
     if (elements.installButton) {
       elements.installButton.hidden = false;
     }
   });
 
-  elements.installButton?.addEventListener("click", async () => {
-    if (!installPrompt) return;
-
-    installPrompt.prompt();
-    await installPrompt.userChoice;
-    installPrompt = null;
-
-    elements.installButton.hidden = true;
-  });
+  elements.installButton?.addEventListener("click", installApplication);
 }
 
-/* -------------------------
-   Connection and offline mode
-------------------------- */
+function handlePersonalListClick(event, collection) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const entry = getEntryById(id);
+
+  if (button.dataset.action === "open" && entry) {
+    openEntry(entry);
+    return;
+  }
+
+  if (button.dataset.action === "remove-history") {
+    removeFromHistory(id);
+  }
+
+  if (button.dataset.action === "remove-saved") {
+    removeFromSaved(id);
+  }
+}
+
+
+/* =========================================
+   CONNECTION AND INSTALLATION
+   ========================================= */
 
 function updateConnectionState() {
   if (!elements.connectionState) return;
 
   const online = navigator.onLine;
 
-  elements.connectionState.textContent =
-    online ? "Online" : "Offline";
+  elements.connectionState.textContent = online
+    ? "Online"
+    : "Offline";
 
-  elements.connectionState.dataset.state =
-    online ? "online" : "offline";
+  elements.connectionState.style.color = online
+    ? "#9bc59b"
+    : "#e4cb91";
 }
 
-async function registerServiceWorker() {
-  if (!("serviceWorker" in navigator)) return;
+async function installApplication() {
+  if (!deferredInstallPrompt) return;
 
-  try {
-    await navigator.serviceWorker.register("./service-worker.js");
-  } catch (error) {
-    console.warn("Service worker registration failed:", error);
+  deferredInstallPrompt.prompt();
+
+  await deferredInstallPrompt.userChoice;
+
+  deferredInstallPrompt = null;
+
+  if (elements.installButton) {
+    elements.installButton.hidden = true;
   }
 }
 
-/* -------------------------
-   Start application
-------------------------- */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log(
+          "Service worker registered:",
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.warn("Service worker registration failed:", error);
+      });
+  });
+}
+
+
+/* =========================================
+   START APPLICATION
+   ========================================= */
 
 setupEvents();
 updateConnectionState();
