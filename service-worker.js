@@ -1,7 +1,14 @@
 
 "use strict";
 
-const CACHE_NAME = "genz-dictionary-v1";
+/* =========================================
+   GENZ DICTIONARY — SERVICE WORKER
+   Version: 1.1.0
+   Network-first updates + offline fallback
+   ========================================= */
+
+const CACHE_NAME = "genz-dictionary-v1.1.0";
+
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -14,38 +21,78 @@ const APP_SHELL = [
   "./data/sources.json"
 ];
 
-// Install: cache the application files.
+/* -----------------------------------------
+   INSTALL
+   Cache the application shell for offline use.
+   ----------------------------------------- */
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-      .catch((error) => {
-        console.error("GENZ Dictionary installation cache failed:", error);
-        throw error;
-      })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      const results = await Promise.allSettled(
+        APP_SHELL.map(async (path) => {
+          const url = new URL(path, self.registration.scope);
+
+          const response = await fetch(url, {
+            cache: "reload"
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `Failed to cache ${path}: ${response.status}`
+            );
+          }
+
+          await cache.put(url, response);
+        })
+      );
+
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          console.warn(
+            "GENZ Dictionary: Could not cache:",
+            APP_SHELL[index],
+            result.reason
+          );
+        }
+      });
+
+      await self.skipWaiting();
+    })()
   );
 });
 
-// Activate: remove old application caches.
+/* -----------------------------------------
+   ACTIVATE
+   Remove outdated GENZ Dictionary caches.
+   ----------------------------------------- */
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((cacheNames) =>
-        Promise.all(
-          cacheNames
-            .filter((name) =>
-              name.startsWith("genz-dictionary-") &&
-              name !== CACHE_NAME
-            )
-            .map((name) => caches.delete(name))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      const cacheNames = await caches.keys();
+
+      await Promise.all(
+        cacheNames
+          .filter((name) =>
+            name.startsWith("genz-dictionary-") &&
+            name !== CACHE_NAME
+          )
+          .map((name) => caches.delete(name))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
-// Fetch: use cached files first, then try the network.
+/* -----------------------------------------
+   FETCH
+   Network first, cached version when offline.
+   ----------------------------------------- */
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -54,61 +101,84 @@ self.addEventListener("fetch", (event) => {
   }
 
   const requestURL = new URL(request.url);
+  const scopeURL = new URL(self.registration.scope);
 
-  // Only handle requests from this website.
-  if (requestURL.origin !== self.location.origin) {
+  // Only handle requests belonging to this app.
+  if (
+    requestURL.origin !== scopeURL.origin ||
+    !requestURL.pathname.startsWith(scopeURL.pathname)
+  ) {
     return;
   }
 
-  // Do not cache browser navigation requests from other origins.
   event.respondWith(
-    caches.match(request)
-      .then((cachedResponse) => {
+    (async () => {
+      try {
+        // Always check for an updated version online.
+        const networkResponse = await fetch(request, {
+          cache: "no-store"
+        });
+
+        // Cache successful responses for offline use.
+        if (
+          networkResponse &&
+          networkResponse.ok &&
+          networkResponse.type === "basic"
+        ) {
+          const cache = await caches.open(CACHE_NAME);
+
+          await cache.put(
+            request,
+            networkResponse.clone()
+          );
+        }
+
+        return networkResponse;
+
+      } catch (error) {
+        // Network unavailable: use the saved version.
+        const cachedResponse = await caches.match(request);
+
         if (cachedResponse) {
           return cachedResponse;
         }
 
-        return fetch(request)
-          .then((networkResponse) => {
-            if (
-              networkResponse &&
-              networkResponse.ok &&
-              networkResponse.type === "basic"
-            ) {
-              const responseCopy = networkResponse.clone();
+        // If a page cannot load, show the cached homepage.
+        if (request.mode === "navigate") {
+          const offlinePage = await caches.match(
+            new URL("./index.html", self.registration.scope)
+          );
 
-              caches.open(CACHE_NAME)
-                .then((cache) => cache.put(request, responseCopy))
-                .catch((error) => {
-                  console.warn("Could not cache requested file:", error);
-                });
+          if (offlinePage) {
+            return offlinePage;
+          }
+        }
+
+        return new Response(
+          "This content is unavailable offline. Please reconnect and try again.",
+          {
+            status: 503,
+            statusText: "Offline",
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8"
             }
-
-            return networkResponse;
-          })
-          .catch(() => {
-            if (request.mode === "navigate") {
-              return caches.match("./index.html");
-            }
-
-            return new Response(
-              "This content is unavailable offline. Connect to the internet and try again.",
-              {
-                status: 503,
-                statusText: "Offline",
-                headers: {
-                  "Content-Type": "text/plain; charset=utf-8"
-                }
-              }
-            );
-          });
-      })
+          }
+        );
+      }
+    })()
   );
 });
 
-// Allow the app to request an update when appropriate.
+/* -----------------------------------------
+   MESSAGES
+   Allow the application to activate updates.
+   ----------------------------------------- */
+
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.action === "SKIP_WAITING") {
+  if (
+    event.data &&
+    event.data.action === "SKIP_WAITING"
+  ) {
     self.skipWaiting();
   }
 });
