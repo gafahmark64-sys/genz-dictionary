@@ -3,14 +3,14 @@
 
 /* =========================================
    GENZ DICTIONARY — APPLICATION ENGINE
-   WITH LIVE SEARCH AUTOCOMPLETE
+   Improved search and autocomplete
    ========================================= */
 
 const CONFIG = {
   entriesFile: "data/entries.json",
   categoriesFile: "data/categories.json",
   entriesPerPage: 12,
-  cacheName: "genz-dictionary-v1",
+  cacheName: "genz-dictionary-v1.1.0",
   historyKey: "genz_dictionary_history_v1",
   savedKey: "genz_dictionary_saved_v1",
   maximumHistory: 200,
@@ -87,7 +87,15 @@ let activeSuggestionIndex = -1;
 
 function asArray(value) {
   if (Array.isArray(value)) return value;
-  if (value === null || value === undefined || value === "") return [];
+
+  if (
+    value === null ||
+    value === undefined ||
+    value === ""
+  ) {
+    return [];
+  }
+
   return [value];
 }
 
@@ -96,7 +104,8 @@ function normalise(value) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .trim();
+    .trim()
+    .replace(/\s+/g, " ");
 }
 
 function unique(values) {
@@ -121,6 +130,7 @@ function showStatus(message, isError = false) {
   if (!elements.statusMessage) return;
 
   elements.statusMessage.textContent = message;
+
   elements.statusMessage.style.color = isError
     ? "#d9a2a2"
     : "#e4cb91";
@@ -128,7 +138,11 @@ function showStatus(message, isError = false) {
 
 function getCategories(entry) {
   return asArray(entry.categories)
-    .map(item => typeof item === "object" ? item.name : item)
+    .map(item =>
+      typeof item === "object" && item !== null
+        ? item.name || item.title || ""
+        : item
+    )
     .filter(Boolean);
 }
 
@@ -160,7 +174,13 @@ function renderList(items) {
   const values = asArray(items)
     .map(item => {
       if (typeof item === "object" && item !== null) {
-        return item.term || item.text || item.name || item.description || "";
+        return (
+          item.term ||
+          item.text ||
+          item.name ||
+          item.description ||
+          ""
+        );
       }
 
       return item;
@@ -173,7 +193,9 @@ function renderList(items) {
 
   return `
     <ul>
-      ${values.map(value => `<li>${escapeHTML(value)}</li>`).join("")}
+      ${values.map(value =>
+        `<li>${escapeHTML(value)}</li>`
+      ).join("")}
     </ul>
   `;
 }
@@ -185,11 +207,14 @@ function renderList(items) {
 
 function readLocalList(key) {
   try {
-    const stored = JSON.parse(localStorage.getItem(key) || "[]");
+    const stored = JSON.parse(
+      localStorage.getItem(key) || "[]"
+    );
 
     return Array.isArray(stored)
       ? stored.filter(item => typeof item === "string")
       : [];
+
   } catch (error) {
     console.warn("Could not read local collection:", error);
     return [];
@@ -200,12 +225,15 @@ function writeLocalList(key, values) {
   try {
     localStorage.setItem(key, JSON.stringify(values));
     return true;
+
   } catch (error) {
     console.warn("Could not save local collection:", error);
+
     showStatus(
       "Your browser could not save this change. Check available device storage.",
       true
     );
+
     return false;
   }
 }
@@ -308,10 +336,14 @@ function clearSaved() {
    ========================================= */
 
 async function loadJSON(path) {
-  const response = await fetch(path, { cache: "no-cache" });
+  const response = await fetch(path, {
+    cache: "no-cache"
+  });
 
   if (!response.ok) {
-    throw new Error(`Could not load ${path}: ${response.status}`);
+    throw new Error(
+      `Could not load ${path}: ${response.status}`
+    );
   }
 
   return response.json();
@@ -323,6 +355,7 @@ async function initialise() {
   try {
     const [entriesData, categoriesData] = await Promise.all([
       loadJSON(CONFIG.entriesFile),
+
       loadJSON(CONFIG.categoriesFile).catch(() => [])
     ]);
 
@@ -342,7 +375,9 @@ async function initialise() {
     );
 
     if (!state.entries.length) {
-      throw new Error("No valid dictionary entries were found.");
+      throw new Error(
+        "No valid dictionary entries were found."
+      );
     }
 
     loadPersonalCollections();
@@ -384,9 +419,17 @@ async function initialise() {
 
 function collectEntryValues(field) {
   return state.entries.flatMap(entry => {
-    if (field === "categories") return getCategories(entry);
+    if (field === "categories") {
+      return getCategories(entry);
+    }
 
-    return asArray(entry[field]);
+    return asArray(entry[field])
+      .map(item =>
+        typeof item === "object" && item !== null
+          ? item.name || item.title || ""
+          : item
+      )
+      .filter(Boolean);
   });
 }
 
@@ -397,6 +440,7 @@ function populateSelect(select, values, defaultLabel) {
 
   select.innerHTML = `
     <option value="all">${escapeHTML(defaultLabel)}</option>
+
     ${unique(values.map(String))
       .sort((a, b) => a.localeCompare(b))
       .map(value => `
@@ -407,7 +451,11 @@ function populateSelect(select, values, defaultLabel) {
       .join("")}
   `;
 
-  if ([...select.options].some(option => option.value === currentValue)) {
+  if (
+    [...select.options].some(
+      option => option.value === currentValue
+    )
+  ) {
     select.value = currentValue;
   }
 }
@@ -452,65 +500,51 @@ function populateFilters() {
    SEARCH AND FILTERING
    ========================================= */
 
+// IMPORTANT:
+// Search is performed against the dictionary term only.
+// Definitions, examples and other fields cannot introduce
+// unrelated search results.
+
 function entryMatchesSearch(entry, query) {
   if (!query) return true;
 
-  const origin = getOrigin(entry);
-  const guidance = getGuidance(entry);
+  const searchTerm = normalise(query);
+  const dictionaryTerm = normalise(entry.term);
 
-  const searchable = [
-    entry.term,
-    entry.definition,
-    entry.partOfSpeech,
-    entry.pronunciation,
-    entry.context,
-    origin.description,
-    origin.confidence,
-    guidance.sensitivity,
-    guidance.faithBased,
-    ...asArray(entry.examples),
-    ...asArray(entry.synonyms),
-    ...asArray(entry.antonyms),
-    ...getCategories(entry),
-    ...asArray(entry.regions),
-    ...asArray(entry.generation),
-    ...asArray(entry.usageCategories)
-  ].map(item => {
-    if (typeof item === "object" && item !== null) {
-      return Object.values(item).join(" ");
-    }
-
-    return String(item ?? "");
-  }).join(" ");
-
-  return normalise(searchable).includes(normalise(query));
+  return dictionaryTerm.startsWith(searchTerm);
 }
 
 function entryMatchesFilters(entry) {
   if (
     state.category !== "all" &&
-    !getCategories(entry).includes(state.category)
+    !getCategories(entry).some(
+      value => normalise(value) === normalise(state.category)
+    )
   ) {
     return false;
   }
 
   if (
     state.level !== "all" &&
-    getLevel(entry) !== state.level
+    normalise(getLevel(entry)) !== normalise(state.level)
   ) {
     return false;
   }
 
   if (
     state.usage !== "all" &&
-    !asArray(entry.usageCategories).includes(state.usage)
+    !asArray(entry.usageCategories).some(
+      value => normalise(value) === normalise(state.usage)
+    )
   ) {
     return false;
   }
 
   if (
     state.region !== "all" &&
-    !asArray(entry.regions).includes(state.region)
+    !asArray(entry.regions).some(
+      value => normalise(value) === normalise(state.region)
+    )
   ) {
     return false;
   }
@@ -520,6 +554,7 @@ function entryMatchesFilters(entry) {
 
 function updateResults() {
   state.search = elements.searchInput?.value.trim() || "";
+
   state.category = elements.categoryFilter?.value || "all";
   state.level = elements.levelFilter?.value || "all";
   state.usage = elements.usageFilter?.value || "all";
@@ -550,7 +585,9 @@ function setupAutocomplete() {
   if (!elements.searchInput || suggestionBox) return;
 
   suggestionBox = document.createElement("div");
+
   suggestionBox.id = "searchSuggestions";
+
   suggestionBox.setAttribute("role", "listbox");
   suggestionBox.hidden = true;
 
@@ -571,8 +608,17 @@ function setupAutocomplete() {
   );
 
   elements.searchInput.setAttribute("role", "combobox");
-  elements.searchInput.setAttribute("aria-autocomplete", "list");
-  elements.searchInput.setAttribute("aria-expanded", "false");
+
+  elements.searchInput.setAttribute(
+    "aria-autocomplete",
+    "list"
+  );
+
+  elements.searchInput.setAttribute(
+    "aria-expanded",
+    "false"
+  );
+
   elements.searchInput.setAttribute(
     "aria-controls",
     "searchSuggestions"
@@ -585,9 +631,15 @@ function setupAutocomplete() {
 
     if (!button) return;
 
-    const entry = getEntryById(button.dataset.suggestionId);
+    const entry = getEntryById(
+      button.dataset.suggestionId
+    );
 
-    if (entry && entryMatchesFilters(entry)) {
+    if (
+      entry &&
+      entryMatchesSearch(entry, elements.searchInput.value) &&
+      entryMatchesFilters(entry)
+    ) {
       hideSuggestions();
       openEntry(entry);
     }
@@ -608,6 +660,7 @@ function hideSuggestions() {
 
   suggestionBox.hidden = true;
   suggestionBox.innerHTML = "";
+
   activeSuggestionIndex = -1;
 
   elements.searchInput?.setAttribute(
@@ -622,24 +675,16 @@ function getSuggestions(query) {
   if (!searchTerm) return [];
 
   return state.entries
-    .filter(entry => entryMatchesFilters(entry))
-    .map(entry => ({
-      entry,
-      term: normalise(entry.term)
-    }))
-    .filter(item => item.term.includes(searchTerm))
-    .sort((a, b) => {
-      const aStarts = a.term.startsWith(searchTerm);
-      const bStarts = b.term.startsWith(searchTerm);
-
-      if (aStarts !== bStarts) {
-        return aStarts ? -1 : 1;
-      }
-
-      return a.entry.term.localeCompare(b.entry.term);
-    })
-    .slice(0, CONFIG.maximumSuggestions)
-    .map(item => item.entry);
+    .filter(entry =>
+      entryMatchesFilters(entry) &&
+      entryMatchesSearch(entry, searchTerm)
+    )
+    .sort((a, b) =>
+      a.term.localeCompare(b.term, undefined, {
+        sensitivity: "base"
+      })
+    )
+    .slice(0, CONFIG.maximumSuggestions);
 }
 
 function renderSuggestions(query) {
@@ -737,7 +782,10 @@ function selectSuggestion(index) {
 }
 
 function openSelectedSuggestion() {
-  if (activeSuggestionIndex < 0 || !suggestionBox) {
+  if (
+    activeSuggestionIndex < 0 ||
+    !suggestionBox
+  ) {
     return false;
   }
 
@@ -753,7 +801,13 @@ function openSelectedSuggestion() {
     selected.dataset.suggestionId
   );
 
-  if (!entry || !entryMatchesFilters(entry)) return false;
+  if (
+    !entry ||
+    !entryMatchesSearch(entry, elements.searchInput.value) ||
+    !entryMatchesFilters(entry)
+  ) {
+    return false;
+  }
 
   hideSuggestions();
   openEntry(entry);
@@ -773,9 +827,13 @@ function createEntryCard(entry) {
   const canCopy = Boolean(state.search);
 
   return `
-    <article class="entry-card" data-entry-id="${escapeHTML(entry.id)}">
+    <article
+      class="entry-card"
+      data-entry-id="${escapeHTML(entry.id)}"
+    >
 
       <div class="entry-card-top">
+
         <span class="entry-number">
           ${escapeHTML(entry.id)}
         </span>
@@ -783,6 +841,7 @@ function createEntryCard(entry) {
         <span class="entry-status">
           ${escapeHTML(getLevel(entry))}
         </span>
+
       </div>
 
       <h3>${escapeHTML(entry.term)}</h3>
@@ -792,6 +851,7 @@ function createEntryCard(entry) {
       </p>
 
       <div class="entry-tags">
+
         ${categories.map(category => `
           <span class="tag">${escapeHTML(category)}</span>
         `).join("")}
@@ -799,6 +859,7 @@ function createEntryCard(entry) {
         ${regions.map(region => `
           <span class="tag">${escapeHTML(region)}</span>
         `).join("")}
+
       </div>
 
       <div class="entry-card-bottom">
@@ -807,7 +868,8 @@ function createEntryCard(entry) {
           class="entry-open"
           type="button"
           data-action="open"
-          data-id="${escapeHTML(entry.id)}">
+          data-id="${escapeHTML(entry.id)}"
+        >
           Explore entry
         </button>
 
@@ -816,7 +878,8 @@ function createEntryCard(entry) {
             class="copy-word-button"
             type="button"
             data-action="copy"
-            data-id="${escapeHTML(entry.id)}">
+            data-id="${escapeHTML(entry.id)}"
+          >
             Copy word
           </button>
         ` : ""}
@@ -831,12 +894,14 @@ function renderEntries() {
   if (!elements.entriesGrid) return;
 
   const total = state.filteredEntries.length;
+
   const totalPages = Math.max(
     1,
     Math.ceil(total / CONFIG.entriesPerPage)
   );
 
-  const start = (state.currentPage - 1) * CONFIG.entriesPerPage;
+  const start =
+    (state.currentPage - 1) * CONFIG.entriesPerPage;
 
   const pageEntries = state.filteredEntries.slice(
     start,
@@ -851,7 +916,8 @@ function renderEntries() {
   if (!total) {
     elements.entriesGrid.innerHTML = `
       <p class="empty-state">
-        No matching entries found. Try another word or adjust your filters.
+        No matching entries found.
+        Try another word or adjust your filters.
       </p>
     `;
 
@@ -881,7 +947,8 @@ function renderPagination(totalPages) {
     <button
       type="button"
       data-page="${state.currentPage - 1}"
-      ${state.currentPage === 1 ? "disabled" : ""}>
+      ${state.currentPage === 1 ? "disabled" : ""}
+    >
       Previous
     </button>
   `;
@@ -892,7 +959,8 @@ function renderPagination(totalPages) {
         type="button"
         data-page="${page}"
         class="${page === state.currentPage ? "active" : ""}"
-        ${page === state.currentPage ? 'aria-current="page"' : ""}>
+        ${page === state.currentPage ? 'aria-current="page"' : ""}
+      >
         ${page}
       </button>
     `;
@@ -902,7 +970,8 @@ function renderPagination(totalPages) {
     <button
       type="button"
       data-page="${state.currentPage + 1}"
-      ${state.currentPage === totalPages ? "disabled" : ""}>
+      ${state.currentPage === totalPages ? "disabled" : ""}
+    >
       Next
     </button>
   `;
@@ -913,16 +982,22 @@ function renderPagination(totalPages) {
 function changePage(page) {
   const totalPages = Math.max(
     1,
-    Math.ceil(state.filteredEntries.length / CONFIG.entriesPerPage)
+    Math.ceil(
+      state.filteredEntries.length / CONFIG.entriesPerPage
+    )
   );
 
   if (page < 1 || page > totalPages) return;
 
   state.currentPage = page;
+
   renderEntries();
 
   document.querySelector(".results-section")
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    ?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
 }
 
 
@@ -931,7 +1006,13 @@ function changePage(page) {
    ========================================= */
 
 function openEntry(entry) {
-  if (!entry || !elements.entryDialog || !elements.dialogContent) return;
+  if (
+    !entry ||
+    !elements.entryDialog ||
+    !elements.dialogContent
+  ) {
+    return;
+  }
 
   state.currentEntry = entry;
 
@@ -949,14 +1030,22 @@ function openEntry(entry) {
 
   const exampleHTML = examples.length
     ? `<ul>${examples.map(example => {
-        if (typeof example === "object" && example !== null) {
-          const sentence = example.sentence || example.text || "";
-          const note = example.note || example.context || "";
+        if (
+          typeof example === "object" &&
+          example !== null
+        ) {
+          const sentence =
+            example.sentence || example.text || "";
+
+          const note =
+            example.note || example.context || "";
 
           return `
             <li>
               ${escapeHTML(sentence)}
-              ${note ? `<p>${escapeHTML(note)}</p>` : ""}
+              ${note
+                ? `<p>${escapeHTML(note)}</p>`
+                : ""}
             </li>
           `;
         }
@@ -1014,7 +1103,9 @@ function openEntry(entry) {
     <h3>Origin and etymology</h3>
 
     <p>
-      ${escapeHTML(origin.description || "Origin not established.")}
+      ${escapeHTML(
+        origin.description || "Origin not established."
+      )}
     </p>
 
     <p>
@@ -1051,14 +1142,16 @@ function renderDialogActions(entry) {
     <button
       class="button button-outline"
       type="button"
-      data-dialog-action="copy">
+      data-dialog-action="copy"
+    >
       Copy word
     </button>
 
     <button
       class="button"
       type="button"
-      data-dialog-action="save">
+      data-dialog-action="save"
+    >
       ${isSaved ? "Already saved" : "Save word"}
     </button>
   `;
@@ -1066,16 +1159,20 @@ function renderDialogActions(entry) {
 
 
 /* =========================================
-   HISTORY AND SAVED WORDS DISPLAY
+   HISTORY AND SAVED WORDS
    ========================================= */
 
 function createPersonalCard(entry, collection) {
   const isHistory = collection === "history";
 
   return `
-    <article class="personal-card" data-entry-id="${escapeHTML(entry.id)}">
+    <article
+      class="personal-card"
+      data-entry-id="${escapeHTML(entry.id)}"
+    >
 
       <div class="personal-card-top">
+
         <span class="entry-number">
           ${escapeHTML(entry.id)}
         </span>
@@ -1083,6 +1180,7 @@ function createPersonalCard(entry, collection) {
         <span class="entry-status">
           ${isHistory ? "Previously searched" : "Saved word"}
         </span>
+
       </div>
 
       <h3>${escapeHTML(entry.term)}</h3>
@@ -1097,7 +1195,8 @@ function createPersonalCard(entry, collection) {
           class="personal-open"
           type="button"
           data-action="open"
-          data-id="${escapeHTML(entry.id)}">
+          data-id="${escapeHTML(entry.id)}"
+        >
           View entry
         </button>
 
@@ -1105,7 +1204,8 @@ function createPersonalCard(entry, collection) {
           class="remove-item-button"
           type="button"
           data-action="remove-${collection}"
-          data-id="${escapeHTML(entry.id)}">
+          data-id="${escapeHTML(entry.id)}"
+        >
           Remove
         </button>
 
@@ -1115,7 +1215,12 @@ function createPersonalCard(entry, collection) {
   `;
 }
 
-function renderCollection(listElement, ids, collection, emptyMessage) {
+function renderCollection(
+  listElement,
+  ids,
+  collection,
+  emptyMessage
+) {
   if (!listElement) return;
 
   const entries = ids
@@ -1133,7 +1238,9 @@ function renderCollection(listElement, ids, collection, emptyMessage) {
   }
 
   listElement.innerHTML = entries
-    .map(entry => createPersonalCard(entry, collection))
+    .map(entry =>
+      createPersonalCard(entry, collection)
+    )
     .join("");
 }
 
@@ -1153,11 +1260,13 @@ function renderPersonalCollections() {
   );
 
   if (elements.historyCount) {
-    elements.historyCount.textContent = state.history.length;
+    elements.historyCount.textContent =
+      state.history.length;
   }
 
   if (elements.savedCount) {
-    elements.savedCount.textContent = state.saved.length;
+    elements.savedCount.textContent =
+      state.saved.length;
   }
 }
 
@@ -1167,7 +1276,11 @@ function renderPersonalCollections() {
    ========================================= */
 
 function switchTab(tab) {
-  const validTabs = ["dictionary", "history", "saved"];
+  const validTabs = [
+    "dictionary",
+    "history",
+    "saved"
+  ];
 
   if (!validTabs.includes(tab)) return;
 
@@ -1191,7 +1304,11 @@ function switchTab(tab) {
     const active = name === tab;
 
     button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
+
+    button.setAttribute(
+      "aria-selected",
+      String(active)
+    );
   });
 
   Object.entries(panels).forEach(([name, panel]) => {
@@ -1212,30 +1329,45 @@ function switchTab(tab) {
 
 async function copyText(text) {
   try {
-    if (navigator.clipboard && window.isSecureContext) {
+    if (
+      navigator.clipboard &&
+      window.isSecureContext
+    ) {
       await navigator.clipboard.writeText(text);
+
     } else {
-      const temporary = document.createElement("textarea");
+      const temporary =
+        document.createElement("textarea");
 
       temporary.value = text;
       temporary.style.position = "fixed";
       temporary.style.opacity = "0";
 
       document.body.appendChild(temporary);
+
       temporary.select();
 
-      const successful = document.execCommand("copy");
+      const successful =
+        document.execCommand("copy");
+
       temporary.remove();
 
       if (!successful) {
-        throw new Error("Copy command was unsuccessful.");
+        throw new Error(
+          "Copy command was unsuccessful."
+        );
       }
     }
 
     showStatus("Copied successfully.");
+
   } catch (error) {
     console.warn("Copy failed:", error);
-    showStatus("Copy was unavailable on this device.", true);
+
+    showStatus(
+      "Copy was unavailable on this device.",
+      true
+    );
   }
 }
 
@@ -1247,84 +1379,103 @@ async function copyText(text) {
 function setupEvents() {
   elements.searchInput?.addEventListener("input", () => {
     updateResults();
-    renderSuggestions(elements.searchInput.value);
+
+    renderSuggestions(
+      elements.searchInput.value
+    );
   });
 
-  elements.searchInput?.addEventListener("keydown", event => {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
+  elements.searchInput?.addEventListener(
+    "keydown",
+    event => {
 
-      const buttons = suggestionBox?.querySelectorAll(
-        "button[data-suggestion-id]"
-      ) || [];
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
 
-      if (buttons.length) {
-        const nextIndex = activeSuggestionIndex + 1;
+        const buttons =
+          suggestionBox?.querySelectorAll(
+            "button[data-suggestion-id]"
+          ) || [];
 
-        selectSuggestion(
-          nextIndex >= buttons.length ? 0 : nextIndex
-        );
+        if (buttons.length) {
+          const nextIndex =
+            activeSuggestionIndex + 1;
+
+          selectSuggestion(
+            nextIndex >= buttons.length
+              ? 0
+              : nextIndex
+          );
+        }
+
+        return;
       }
 
-      return;
-    }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
 
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
+        const buttons =
+          suggestionBox?.querySelectorAll(
+            "button[data-suggestion-id]"
+          ) || [];
 
-      const buttons = suggestionBox?.querySelectorAll(
-        "button[data-suggestion-id]"
-      ) || [];
+        if (buttons.length) {
+          const previousIndex =
+            activeSuggestionIndex - 1;
 
-      if (buttons.length) {
-        const previousIndex = activeSuggestionIndex - 1;
+          selectSuggestion(
+            previousIndex < 0
+              ? buttons.length - 1
+              : previousIndex
+          );
+        }
 
-        selectSuggestion(
-          previousIndex < 0
-            ? buttons.length - 1
-            : previousIndex
-        );
+        return;
       }
 
-      return;
-    }
-
-    if (event.key === "Escape") {
-      hideSuggestions();
-      return;
-    }
-
-    if (event.key === "Enter") {
-      event.preventDefault();
-
-      if (openSelectedSuggestion()) return;
-
-      const query = elements.searchInput.value.trim();
-
-      if (!query) return;
-
-      const exactMatch = state.entries.find(entry =>
-        entryMatchesFilters(entry) &&
-        normalise(entry.term) === normalise(query)
-      );
-
-      if (exactMatch) {
+      if (event.key === "Escape") {
         hideSuggestions();
-        openEntry(exactMatch);
-      } else {
-        showStatus(
-          "Choose a matching suggestion or open a search result."
+        return;
+      }
+
+      if (event.key === "Enter") {
+        event.preventDefault();
+
+        if (openSelectedSuggestion()) return;
+
+        const query =
+          elements.searchInput.value.trim();
+
+        if (!query) return;
+
+        const exactMatch = state.entries.find(entry =>
+          entryMatchesFilters(entry) &&
+          normalise(entry.term) === normalise(query)
         );
+
+        if (exactMatch) {
+          hideSuggestions();
+          openEntry(exactMatch);
+        } else {
+          showStatus(
+            "Choose a matching suggestion or open a search result."
+          );
+        }
       }
     }
-  });
+  );
 
-  elements.clearSearch?.addEventListener("click", () => {
-    elements.searchInput.value = "";
-    hideSuggestions();
-    updateResults();
-    elements.searchInput.focus();
-  });
+  elements.clearSearch?.addEventListener(
+    "click",
+    () => {
+      elements.searchInput.value = "";
+
+      hideSuggestions();
+      updateResults();
+
+      elements.searchInput.focus();
+    }
+  );
 
   [
     elements.categoryFilter,
@@ -1336,132 +1487,228 @@ function setupEvents() {
       updateResults();
 
       if (elements.searchInput?.value.trim()) {
-        renderSuggestions(elements.searchInput.value);
+        renderSuggestions(
+          elements.searchInput.value
+        );
       }
     });
   });
 
-  elements.resetFilters?.addEventListener("click", () => {
-    [
-      elements.categoryFilter,
-      elements.levelFilter,
-      elements.usageFilter,
-      elements.regionFilter
-    ].forEach(select => {
-      if (select) select.value = "all";
-    });
+  elements.resetFilters?.addEventListener(
+    "click",
+    () => {
+      [
+        elements.categoryFilter,
+        elements.levelFilter,
+        elements.usageFilter,
+        elements.regionFilter
+      ].forEach(select => {
+        if (select) select.value = "all";
+      });
 
-    updateResults();
+      updateResults();
 
-    if (elements.searchInput?.value.trim()) {
-      renderSuggestions(elements.searchInput.value);
+      if (elements.searchInput?.value.trim()) {
+        renderSuggestions(
+          elements.searchInput.value
+        );
+      }
     }
-  });
+  );
 
-  elements.entriesGrid?.addEventListener("click", event => {
-    const button = event.target.closest("button[data-action]");
-    if (!button) return;
+  elements.entriesGrid?.addEventListener(
+    "click",
+    event => {
+      const button = event.target.closest(
+        "button[data-action]"
+      );
 
-    const entry = getEntryById(button.dataset.id);
-    if (!entry) return;
+      if (!button) return;
 
-    if (button.dataset.action === "open") {
-      openEntry(entry);
+      const entry = getEntryById(
+        button.dataset.id
+      );
+
+      if (!entry) return;
+
+      if (button.dataset.action === "open") {
+        openEntry(entry);
+      }
+
+      if (button.dataset.action === "copy") {
+        // Only copy a word currently included
+        // in the search results.
+        if (
+          !state.search ||
+          !state.filteredEntries.some(
+            item => item.id === entry.id
+          )
+        ) {
+          showStatus(
+            "Search for this word before copying it.",
+            true
+          );
+
+          return;
+        }
+
+        copyText(entry.term);
+      }
     }
+  );
 
-    if (button.dataset.action === "copy") {
-      copyText(entry.term);
+  elements.pagination?.addEventListener(
+    "click",
+    event => {
+      const button = event.target.closest(
+        "button[data-page]"
+      );
+
+      if (!button || button.disabled) return;
+
+      changePage(
+        Number(button.dataset.page)
+      );
     }
-  });
+  );
 
-  elements.pagination?.addEventListener("click", event => {
-    const button = event.target.closest("button[data-page]");
-    if (!button || button.disabled) return;
-
-    changePage(Number(button.dataset.page));
-  });
-
-  elements.historyList?.addEventListener("click", event => {
-    handlePersonalListClick(event, "history");
-  });
-
-  elements.savedList?.addEventListener("click", event => {
-    handlePersonalListClick(event, "saved");
-  });
-
-  elements.dictionaryTab?.addEventListener("click", () => {
-    switchTab("dictionary");
-  });
-
-  elements.historyTab?.addEventListener("click", () => {
-    switchTab("history");
-  });
-
-  elements.savedTab?.addEventListener("click", () => {
-    switchTab("saved");
-  });
-
-  elements.clearHistory?.addEventListener("click", clearHistory);
-  elements.clearSaved?.addEventListener("click", clearSaved);
-
-  elements.dialogActions?.addEventListener("click", event => {
-    const button = event.target.closest("button[data-dialog-action]");
-    if (!button || !state.currentEntry) return;
-
-    const action = button.dataset.dialogAction;
-
-    if (action === "copy") {
-      copyText(state.currentEntry.term);
+  elements.historyList?.addEventListener(
+    "click",
+    event => {
+      handlePersonalListClick(event, "history");
     }
+  );
 
-    if (action === "save") {
-      addToSaved(state.currentEntry);
-      renderDialogActions(state.currentEntry);
+  elements.savedList?.addEventListener(
+    "click",
+    event => {
+      handlePersonalListClick(event, "saved");
     }
-  });
+  );
 
-  elements.closeDialog?.addEventListener("click", () => {
-    elements.entryDialog?.close();
-  });
+  elements.dictionaryTab?.addEventListener(
+    "click",
+    () => switchTab("dictionary")
+  );
 
-  elements.entryDialog?.addEventListener("click", event => {
-    if (event.target === elements.entryDialog) {
-      elements.entryDialog.close();
+  elements.historyTab?.addEventListener(
+    "click",
+    () => switchTab("history")
+  );
+
+  elements.savedTab?.addEventListener(
+    "click",
+    () => switchTab("saved")
+  );
+
+  elements.clearHistory?.addEventListener(
+    "click",
+    clearHistory
+  );
+
+  elements.clearSaved?.addEventListener(
+    "click",
+    clearSaved
+  );
+
+  elements.dialogActions?.addEventListener(
+    "click",
+    event => {
+      const button = event.target.closest(
+        "button[data-dialog-action]"
+      );
+
+      if (!button || !state.currentEntry) return;
+
+      const action =
+        button.dataset.dialogAction;
+
+      if (action === "copy") {
+        copyText(state.currentEntry.term);
+      }
+
+      if (action === "save") {
+        addToSaved(state.currentEntry);
+
+        renderDialogActions(
+          state.currentEntry
+        );
+      }
     }
-  });
+  );
 
-  window.addEventListener("online", updateConnectionState);
-  window.addEventListener("offline", updateConnectionState);
-
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-
-    if (elements.installButton) {
-      elements.installButton.hidden = false;
+  elements.closeDialog?.addEventListener(
+    "click",
+    () => {
+      elements.entryDialog?.close();
     }
-  });
+  );
 
-  elements.installButton?.addEventListener("click", installApplication);
+  elements.entryDialog?.addEventListener(
+    "click",
+    event => {
+      if (event.target === elements.entryDialog) {
+        elements.entryDialog.close();
+      }
+    }
+  );
+
+  window.addEventListener(
+    "online",
+    updateConnectionState
+  );
+
+  window.addEventListener(
+    "offline",
+    updateConnectionState
+  );
+
+  window.addEventListener(
+    "beforeinstallprompt",
+    event => {
+      event.preventDefault();
+
+      deferredInstallPrompt = event;
+
+      if (elements.installButton) {
+        elements.installButton.hidden = false;
+      }
+    }
+  );
+
+  elements.installButton?.addEventListener(
+    "click",
+    installApplication
+  );
 }
 
 function handlePersonalListClick(event, collection) {
-  const button = event.target.closest("button[data-action]");
+  const button = event.target.closest(
+    "button[data-action]"
+  );
+
   if (!button) return;
 
   const id = button.dataset.id;
   const entry = getEntryById(id);
 
-  if (button.dataset.action === "open" && entry) {
+  if (
+    button.dataset.action === "open" &&
+    entry
+  ) {
     openEntry(entry);
     return;
   }
 
-  if (button.dataset.action === "remove-history") {
+  if (
+    button.dataset.action === "remove-history"
+  ) {
     removeFromHistory(id);
   }
 
-  if (button.dataset.action === "remove-saved") {
+  if (
+    button.dataset.action === "remove-saved"
+  ) {
     removeFromSaved(id);
   }
 }
@@ -1503,15 +1750,26 @@ function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
 
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
+    navigator.serviceWorker
+      .register("./service-worker.js")
       .then(registration => {
         console.log(
           "Service worker registered:",
           registration.scope
         );
+
+        registration.update().catch(error => {
+          console.warn(
+            "Service worker update check failed:",
+            error
+          );
+        });
       })
       .catch(error => {
-        console.warn("Service worker registration failed:", error);
+        console.warn(
+          "Service worker registration failed:",
+          error
+        );
       });
   });
 }
