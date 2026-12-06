@@ -4,10 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#0b0b0b">
-  <meta name="description"
-    content="GENZ Dictionary — A global English, language and cultural intelligence dictionary.">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="GENZ Dictionary — A global English, slang and cultural intelligence dictionary.">
 
   <title>GENZ Dictionary</title>
 
@@ -15,354 +13,66 @@
   <link rel="stylesheet" href="styles.css">
 
   <style>
-    :root {
-      --black: #0b0b0b;
-      --panel: #151515;
-      --panel-light: #202020;
-      --gold: #c6a052;
-      --gold-light: #e4c477;
-      --white: #f7f5ef;
-      --muted: #aaa69c;
-      --border: #35312a;
+    .alphabet-section {
+      margin: 25px 0;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--black);
-      color: var(--white);
-      font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.6;
-    }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    .site-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      color: var(--gold-light);
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-
-    .connection-area {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .gold-button {
-      background: var(--gold);
-      color: #111;
-      border: none;
-      border-radius: 7px;
-      padding: 9px 13px;
-      font-weight: 700;
-    }
-
-    main {
-      width: min(100% - 28px, 1000px);
-      margin: auto;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 42px 12px 30px;
-    }
-
-    .hero h1 {
-      margin: 0;
-      color: var(--gold-light);
-      font-size: clamp(27px, 6vw, 42px);
-      letter-spacing: 1px;
-    }
-
-    .hero p {
-      max-width: 620px;
-      margin: 10px auto 0;
-      color: var(--muted);
-    }
-
-    .tagline {
-      color: var(--gold);
-      font-size: 12px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab-button {
-      flex: 1;
-      min-width: 105px;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px 8px;
-      font-weight: 700;
-    }
-
-    .tab-button.active {
-      color: var(--gold-light);
-      border-color: var(--gold);
-      background: #211b10;
-    }
-
-    .count {
-      color: var(--gold-light);
-      margin-left: 4px;
-    }
-
-    .panel {
-      padding: 22px 0;
-    }
-
-    .search-area {
-      position: relative;
-      display: flex;
-      gap: 8px;
-      margin: 12px 0 18px;
-    }
-
-    #searchInput {
-      flex: 1;
-      min-width: 0;
-      padding: 14px;
-      background: var(--panel);
-      color: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      outline: none;
-    }
-
-    #searchInput:focus {
-      border-color: var(--gold);
-    }
-
-    .secondary-button {
-      background: var(--panel-light);
-      color: var(--gold-light);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 9px 12px;
-    }
-
-    .alphabet-heading {
+    .alphabet-title {
       color: var(--gold-light);
       font-size: 13px;
-      margin: 18px 0 9px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
-    #alphabetNavigation {
+    .alphabet-navigation {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
+      gap: 7px;
     }
 
     .letter-button {
-      padding: 9px 2px;
+      min-height: 39px;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--panel);
-      color: var(--white);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text);
       font-weight: 700;
     }
 
+    .letter-button:hover,
     .letter-button.active {
-      background: var(--gold);
-      color: #111;
       border-color: var(--gold);
-    }
-
-    .filter-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-      margin: 18px 0;
-    }
-
-    .filter-grid select {
-      width: 100%;
-      min-width: 0;
-      padding: 11px 8px;
-      background: var(--panel);
-      color: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-    }
-
-    .result-information {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 20px 0 12px;
-    }
-
-    #resultCount {
+      background: #302719;
       color: var(--gold-light);
-      font-weight: 700;
     }
 
-    #statusMessage {
-      color: var(--muted);
-      font-size: 13px;
+    .letter-button:disabled {
+      opacity: .4;
     }
 
-    #entriesGrid,
-    #historyList,
-    #savedList {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+    .alphabet-clear {
+      margin-top: 10px;
     }
 
-    .entry-card,
-    .list-item {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 14px;
-      color: var(--white);
-    }
-
-    .entry-card {
+    .search-suggestion {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
       cursor: pointer;
     }
 
-    .entry-card h3 {
-      color: var(--gold-light);
-      margin: 0;
-      font-size: 16px;
+    .search-suggestion:hover {
+      background: var(--surface-hover);
     }
 
-    .entry-card p,
-    .list-item p {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    #pagination {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin: 22px 0;
-    }
-
-    #pagination button {
-      background: var(--panel-light);
-      color: var(--gold-light);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 12px;
-    }
-
-    .section-heading {
-      color: var(--gold-light);
-      margin-top: 0;
-    }
-
-    .section-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .editorial-section {
-      margin: 32px 0;
-      padding: 20px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    .editorial-section h2 {
-      color: var(--gold-light);
-      font-size: 18px;
-    }
-
-    .editorial-section p {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px 12px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    dialog {
-      width: min(92%, 600px);
-      max-height: 85vh;
-      overflow-y: auto;
-      background: var(--panel);
-      color: var(--white);
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-      padding: 20px;
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, .8);
-    }
-
-    #dialogContent h2 {
-      color: var(--gold-light);
-    }
-
-    #dialogActions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    @media (max-width: 480px) {
-      #entriesGrid,
-      #historyList,
-      #savedList {
-        grid-template-columns: 1fr;
-      }
-
-      .site-header {
-        align-items: flex-start;
-      }
-
-      .connection-area {
-        flex-wrap: wrap;
-        justify-content: flex-end;
+    @media (max-width: 380px) {
+      .alphabet-navigation {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
       }
     }
   </style>
@@ -371,178 +81,303 @@
 <body>
 
   <header class="site-header">
-    <div class="brand">GENZ DICTIONARY</div>
 
-    <div class="connection-area">
-      <span id="connectionState">Checking connection...</span>
-      <button id="installButton" class="gold-button" hidden>
-        Install
+    <div class="brand">
+      <div class="brand-mark">G</div>
+
+      <div class="brand-text">
+        <strong>GENZ DICTIONARY</strong>
+        <small>Language evolves. Understanding grows.</small>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="connectionState" class="connection">
+        Checking connection...
+      </span>
+
+      <button id="installButton" class="button" hidden>
+        Install App
       </button>
     </div>
+
   </header>
 
-  <main>
+  <main class="container">
 
     <section class="hero">
-      <div class="tagline">Language evolves. Understanding grows.</div>
-      <h1>GENZ Dictionary</h1>
-      <p>
-        Explore English, slang, regional expressions, internet culture,
-        academic language and the words shaping communication worldwide.
+      <p class="eyebrow">A GLOBAL LANGUAGE REFERENCE</p>
+
+      <h1>
+        Language evolves.<br>
+        <span>Understanding grows.</span>
+      </h1>
+
+      <p class="hero-description">
+        Explore English, generations, slang, internet culture,
+        regional expressions, academic language and the words
+        shaping communication worldwide.
       </p>
     </section>
 
-    <nav class="tabs" aria-label="Dictionary navigation">
-      <button id="dictionaryTab"
-        class="tab-button active"
-        data-tab="dictionary">
+    <nav class="main-navigation" aria-label="Main navigation">
+
+      <button
+        id="dictionaryTab"
+        class="nav-tab active"
+        type="button"
+        aria-selected="true">
         Dictionary
       </button>
 
-      <button id="historyTab"
-        class="tab-button"
-        data-tab="history">
-        History <span id="historyCount" class="count">0</span>
+      <button
+        id="historyTab"
+        class="nav-tab"
+        type="button"
+        aria-selected="false">
+        History
+        <span id="historyCount" class="nav-count">0</span>
       </button>
 
-      <button id="savedTab"
-        class="tab-button"
-        data-tab="saved">
-        Saved Words <span id="savedCount" class="count">0</span>
+      <button
+        id="savedTab"
+        class="nav-tab"
+        type="button"
+        aria-selected="false">
+        Saved Words
+        <span id="savedCount" class="nav-count">0</span>
       </button>
+
     </nav>
 
-    <section id="dictionaryPanel" class="panel">
+    <!-- DICTIONARY -->
 
-      <h2 class="section-heading">Find a word</h2>
+    <section id="dictionaryPanel" class="tab-panel">
 
-      <div class="search-area">
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Search for a word or expression..."
-          autocomplete="off"
-          aria-label="Search dictionary">
+      <section class="search-section">
 
-        <button id="clearSearch" class="secondary-button"
+        <p class="eyebrow">DISCOVER LANGUAGE</p>
+
+        <h2>Find a word</h2>
+
+        <p class="section-description">
+          Search for a word or expression to explore its meaning.
+        </p>
+
+        <div class="search-wrap">
+
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Enter a word or expression..."
+            autocomplete="off"
+            aria-label="Search dictionary">
+
+          <button
+            id="clearSearch"
+            class="clear-button"
+            type="button"
+            aria-label="Clear search">
+            ×
+          </button>
+
+        </div>
+
+        <p class="search-hint">
+          Search by the beginning of a word. Select a suggestion
+          or open a matching result to view its full entry.
+        </p>
+
+      </section>
+
+      <!-- A-Z NAVIGATION -->
+
+      <section class="alphabet-section">
+
+        <p class="alphabet-title">BROWSE A–Z</p>
+
+        <div
+          id="alphabetNavigation"
+          class="alphabet-navigation"
+          aria-label="Browse dictionary alphabetically">
+
+          <button class="letter-button" type="button" data-letter="A" aria-pressed="false">A</button>
+          <button class="letter-button" type="button" data-letter="B" aria-pressed="false">B</button>
+          <button class="letter-button" type="button" data-letter="C" aria-pressed="false">C</button>
+          <button class="letter-button" type="button" data-letter="D" aria-pressed="false">D</button>
+          <button class="letter-button" type="button" data-letter="E" aria-pressed="false">E</button>
+          <button class="letter-button" type="button" data-letter="F" aria-pressed="false">F</button>
+          <button class="letter-button" type="button" data-letter="G" aria-pressed="false">G</button>
+          <button class="letter-button" type="button" data-letter="H" aria-pressed="false">H</button>
+          <button class="letter-button" type="button" data-letter="I" aria-pressed="false">I</button>
+          <button class="letter-button" type="button" data-letter="J" aria-pressed="false">J</button>
+          <button class="letter-button" type="button" data-letter="K" aria-pressed="false">K</button>
+          <button class="letter-button" type="button" data-letter="L" aria-pressed="false">L</button>
+          <button class="letter-button" type="button" data-letter="M" aria-pressed="false">M</button>
+          <button class="letter-button" type="button" data-letter="N" aria-pressed="false">N</button>
+          <button class="letter-button" type="button" data-letter="O" aria-pressed="false">O</button>
+          <button class="letter-button" type="button" data-letter="P" aria-pressed="false">P</button>
+          <button class="letter-button" type="button" data-letter="Q" aria-pressed="false">Q</button>
+          <button class="letter-button" type="button" data-letter="R" aria-pressed="false">R</button>
+          <button class="letter-button" type="button" data-letter="S" aria-pressed="false">S</button>
+          <button class="letter-button" type="button" data-letter="T" aria-pressed="false">T</button>
+          <button class="letter-button" type="button" data-letter="U" aria-pressed="false">U</button>
+          <button class="letter-button" type="button" data-letter="V" aria-pressed="false">V</button>
+          <button class="letter-button" type="button" data-letter="W" aria-pressed="false">W</button>
+          <button class="letter-button" type="button" data-letter="X" aria-pressed="false">X</button>
+          <button class="letter-button" type="button" data-letter="Y" aria-pressed="false">Y</button>
+          <button class="letter-button" type="button" data-letter="Z" aria-pressed="false">Z</button>
+
+        </div>
+
+        <button
+          id="clearLetterFilter"
+          class="button button-outline alphabet-clear"
           type="button">
-          Clear
+          Clear letter selection
         </button>
-      </div>
 
-      <p class="alphabet-heading">Browse alphabetically</p>
+      </section>
 
-      <div id="alphabetNavigation" aria-label="Alphabet navigation">
-        <button class="letter-button" data-letter="A">A</button>
-        <button class="letter-button" data-letter="B">B</button>
-        <button class="letter-button" data-letter="C">C</button>
-        <button class="letter-button" data-letter="D">D</button>
-        <button class="letter-button" data-letter="E">E</button>
-        <button class="letter-button" data-letter="F">F</button>
-        <button class="letter-button" data-letter="G">G</button>
-        <button class="letter-button" data-letter="H">H</button>
-        <button class="letter-button" data-letter="I">I</button>
-        <button class="letter-button" data-letter="J">J</button>
-        <button class="letter-button" data-letter="K">K</button>
-        <button class="letter-button" data-letter="L">L</button>
-        <button class="letter-button" data-letter="M">M</button>
-        <button class="letter-button" data-letter="N">N</button>
-        <button class="letter-button" data-letter="O">O</button>
-        <button class="letter-button" data-letter="P">P</button>
-        <button class="letter-button" data-letter="Q">Q</button>
-        <button class="letter-button" data-letter="R">R</button>
-        <button class="letter-button" data-letter="S">S</button>
-        <button class="letter-button" data-letter="T">T</button>
-        <button class="letter-button" data-letter="U">U</button>
-        <button class="letter-button" data-letter="V">V</button>
-        <button class="letter-button" data-letter="W">W</button>
-        <button class="letter-button" data-letter="X">X</button>
-        <button class="letter-button" data-letter="Y">Y</button>
-        <button class="letter-button" data-letter="Z">Z</button>
-      </div>
+      <!-- FILTERS -->
 
-      <button id="clearLetterFilter"
-        class="secondary-button"
-        type="button"
-        style="margin-top:10px">
-        Clear letter selection
-      </button>
+      <section class="toolbar" aria-label="Dictionary filters">
 
-      <div class="filter-grid">
+        <label>
+          Category
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+          </select>
+        </label>
 
-        <select id="categoryFilter" aria-label="Category">
-          <option value="">All categories</option>
-        </select>
+        <label>
+          Language level
+          <select id="levelFilter">
+            <option value="all">All levels</option>
+          </select>
+        </label>
 
-        <select id="levelFilter" aria-label="Language level">
-          <option value="">All levels</option>
-        </select>
+        <label>
+          Usage
+          <select id="usageFilter">
+            <option value="all">All usage types</option>
+          </select>
+        </label>
 
-        <select id="usageFilter" aria-label="Usage">
-          <option value="">All usage types</option>
-        </select>
+        <label>
+          Region
+          <select id="regionFilter">
+            <option value="all">All regions</option>
+          </select>
+        </label>
 
-        <select id="regionFilter" aria-label="Region">
-          <option value="">All regions</option>
-        </select>
+        <button
+          id="resetFilters"
+          class="button button-outline"
+          type="button">
+          Reset filters
+        </button>
 
-      </div>
+      </section>
 
-      <button id="resetFilters"
-        class="secondary-button"
-        type="button">
-        Reset filters
-      </button>
+      <!-- RESULTS -->
 
-      <div class="result-information">
-        <span id="resultCount">Preparing dictionary...</span>
-        <span id="statusMessage" aria-live="polite"></span>
-      </div>
+      <section class="results-section">
 
-      <div id="entriesGrid"></div>
+        <div class="results-head">
 
-      <div id="pagination"></div>
+          <div>
+            <p class="eyebrow">DICTIONARY COLLECTION</p>
+            <h2>Search results</h2>
+          </div>
+
+          <p id="resultCount">Loading entries...</p>
+
+        </div>
+
+        <p
+          id="statusMessage"
+          class="status-message"
+          aria-live="polite">
+        </p>
+
+        <div id="entriesGrid" class="entries-grid"></div>
+
+        <div id="pagination" class="pagination"></div>
+
+      </section>
 
     </section>
 
-    <section id="historyPanel" class="panel" hidden>
+    <!-- HISTORY -->
 
-      <div class="section-actions">
-        <h2 class="section-heading">Search History</h2>
+    <section
+      id="historyPanel"
+      class="tab-panel"
+      hidden>
 
-        <button id="clearHistory"
-          class="secondary-button"
+      <div class="panel-heading">
+
+        <div>
+          <p class="eyebrow">YOUR ACTIVITY</p>
+          <h2>Search History</h2>
+
+          <p class="section-description">
+            Revisit words you have previously explored.
+          </p>
+        </div>
+
+        <button
+          id="clearHistory"
+          class="button button-outline"
           type="button">
           Clear history
         </button>
+
       </div>
 
-      <p>Words you have searched for will appear here.</p>
-
-      <div id="historyList"></div>
+      <div id="historyList" class="personal-list"></div>
 
     </section>
 
-    <section id="savedPanel" class="panel" hidden>
+    <!-- SAVED WORDS -->
 
-      <div class="section-actions">
-        <h2 class="section-heading">Saved Words</h2>
+    <section
+      id="savedPanel"
+      class="tab-panel"
+      hidden>
 
-        <button id="clearSaved"
-          class="secondary-button"
+      <div class="panel-heading">
+
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2>Saved Words</h2>
+
+          <p class="section-description">
+            Keep useful words together for future reference.
+          </p>
+        </div>
+
+        <button
+          id="clearSaved"
+          class="button button-outline"
           type="button">
           Clear saved words
         </button>
+
       </div>
 
-      <p>Keep useful words in your personal saved collection.</p>
-
-      <div id="savedList"></div>
+      <div id="savedList" class="personal-list"></div>
 
     </section>
 
-    <section class="editorial-section">
-      <h2>Our Editorial Standard</h2>
+    <!-- EDITORIAL STANDARD -->
+
+    <section class="about-panel">
+
+      <p class="eyebrow">OUR EDITORIAL STANDARD</p>
+
+      <h2>Knowledge with integrity.</h2>
 
       <p>
         GENZ Dictionary is committed to linguistic accuracy,
@@ -550,36 +385,50 @@
       </p>
 
       <p>
-        We explain language responsibly without promoting harmful,
-        disrespectful or ungodly behaviour. Definitions remain
-        accurate, and faith-based guidance is included where relevant.
+        We explain language responsibly without promoting
+        harmful or disrespectful behaviour. Definitions remain
+        accurate, while faith-based guidance is included where
+        relevant.
       </p>
 
       <p>
-        Our goal is to help people understand language across
-        generations, cultures and professional fields.
+        Our mission is to make language understandable across
+        generations, cultures, regions and professional fields.
       </p>
+
     </section>
 
   </main>
 
-  <footer>
-    <p>GENZ Dictionary</p>
-    <p>Language evolves. Understanding grows.</p>
-    <p id="datasetVersion">Loading dataset information...</p>
-  </footer>
+  <!-- ENTRY DETAILS DIALOG -->
 
-  <dialog id="entryDialog">
-    <div id="dialogContent"></div>
-    <div id="dialogActions"></div>
+  <dialog id="entryDialog" class="entry-dialog">
 
-    <button id="closeDialog"
-      class="gold-button"
+    <button
+      id="closeDialog"
+      class="dialog-close"
       type="button"
-      style="margin-top:18px">
-      Close
+      aria-label="Close entry">
+      ×
     </button>
+
+    <div id="dialogContent" class="dialog-content"></div>
+
+    <div id="dialogActions" class="dialog-actions"></div>
+
   </dialog>
+
+  <!-- FOOTER -->
+
+  <footer class="site-footer">
+
+    <span>GENZ Dictionary</span>
+
+    <span>Language evolves. Understanding grows.</span>
+
+    <span id="datasetVersion">Loading dataset...</span>
+
+  </footer>
 
   <script src="app.js" defer></script>
 
