@@ -3,6 +3,7 @@
 
 /* =========================================
    GENZ DICTIONARY — APPLICATION ENGINE
+   WITH LIVE SEARCH AUTOCOMPLETE
    ========================================= */
 
 const CONFIG = {
@@ -12,7 +13,8 @@ const CONFIG = {
   cacheName: "genz-dictionary-v1",
   historyKey: "genz_dictionary_history_v1",
   savedKey: "genz_dictionary_saved_v1",
-  maximumHistory: 200
+  maximumHistory: 200,
+  maximumSuggestions: 8
 };
 
 const state = {
@@ -75,6 +77,8 @@ const elements = {
 };
 
 let deferredInstallPrompt = null;
+let suggestionBox = null;
+let activeSuggestionIndex = -1;
 
 
 /* =========================================
@@ -539,6 +543,226 @@ function updateResults() {
 
 
 /* =========================================
+   LIVE SEARCH AUTOCOMPLETE
+   ========================================= */
+
+function setupAutocomplete() {
+  if (!elements.searchInput || suggestionBox) return;
+
+  suggestionBox = document.createElement("div");
+  suggestionBox.id = "searchSuggestions";
+  suggestionBox.setAttribute("role", "listbox");
+  suggestionBox.hidden = true;
+
+  Object.assign(suggestionBox.style, {
+    width: "100%",
+    marginTop: "6px",
+    background: "#171717",
+    border: "1px solid #8b682b",
+    borderRadius: "10px",
+    overflow: "hidden",
+    zIndex: "1000",
+    position: "relative"
+  });
+
+  elements.searchInput.insertAdjacentElement(
+    "afterend",
+    suggestionBox
+  );
+
+  elements.searchInput.setAttribute("role", "combobox");
+  elements.searchInput.setAttribute("aria-autocomplete", "list");
+  elements.searchInput.setAttribute("aria-expanded", "false");
+  elements.searchInput.setAttribute(
+    "aria-controls",
+    "searchSuggestions"
+  );
+
+  suggestionBox.addEventListener("click", event => {
+    const button = event.target.closest(
+      "button[data-suggestion-id]"
+    );
+
+    if (!button) return;
+
+    const entry = getEntryById(button.dataset.suggestionId);
+
+    if (entry && entryMatchesFilters(entry)) {
+      hideSuggestions();
+      openEntry(entry);
+    }
+  });
+
+  document.addEventListener("click", event => {
+    if (
+      !elements.searchInput.contains(event.target) &&
+      !suggestionBox.contains(event.target)
+    ) {
+      hideSuggestions();
+    }
+  });
+}
+
+function hideSuggestions() {
+  if (!suggestionBox) return;
+
+  suggestionBox.hidden = true;
+  suggestionBox.innerHTML = "";
+  activeSuggestionIndex = -1;
+
+  elements.searchInput?.setAttribute(
+    "aria-expanded",
+    "false"
+  );
+}
+
+function getSuggestions(query) {
+  const searchTerm = normalise(query);
+
+  if (!searchTerm) return [];
+
+  return state.entries
+    .filter(entry => entryMatchesFilters(entry))
+    .map(entry => ({
+      entry,
+      term: normalise(entry.term)
+    }))
+    .filter(item => item.term.includes(searchTerm))
+    .sort((a, b) => {
+      const aStarts = a.term.startsWith(searchTerm);
+      const bStarts = b.term.startsWith(searchTerm);
+
+      if (aStarts !== bStarts) {
+        return aStarts ? -1 : 1;
+      }
+
+      return a.entry.term.localeCompare(b.entry.term);
+    })
+    .slice(0, CONFIG.maximumSuggestions)
+    .map(item => item.entry);
+}
+
+function renderSuggestions(query) {
+  if (!suggestionBox) return;
+
+  const trimmedQuery = query.trim();
+
+  if (!trimmedQuery) {
+    hideSuggestions();
+    return;
+  }
+
+  const suggestions = getSuggestions(trimmedQuery);
+
+  if (!suggestions.length) {
+    hideSuggestions();
+    return;
+  }
+
+  activeSuggestionIndex = -1;
+
+  suggestionBox.innerHTML = suggestions.map(entry => `
+    <button
+      type="button"
+      role="option"
+      aria-selected="false"
+      data-suggestion-id="${escapeHTML(entry.id)}"
+      class="search-suggestion"
+      style="
+        display:block;
+        width:100%;
+        padding:12px 14px;
+        border:0;
+        border-bottom:1px solid #38332a;
+        background:#171717;
+        color:#f7f3e9;
+        text-align:left;
+        cursor:pointer;
+        font-size:15px;
+      "
+    >
+      <strong>${escapeHTML(entry.term)}</strong>
+
+      <span style="
+        display:block;
+        margin-top:3px;
+        color:#c5ad78;
+        font-size:12px;
+      ">
+        ${escapeHTML(entry.partOfSpeech || "Word or expression")}
+        · ${escapeHTML(getLevel(entry))}
+      </span>
+    </button>
+  `).join("");
+
+  suggestionBox.hidden = false;
+
+  elements.searchInput.setAttribute(
+    "aria-expanded",
+    "true"
+  );
+}
+
+function selectSuggestion(index) {
+  if (!suggestionBox) return;
+
+  const buttons = [
+    ...suggestionBox.querySelectorAll(
+      "button[data-suggestion-id]"
+    )
+  ];
+
+  if (!buttons.length) return;
+
+  if (index < 0 || index >= buttons.length) return;
+
+  activeSuggestionIndex = index;
+
+  buttons.forEach((button, buttonIndex) => {
+    const active = buttonIndex === index;
+
+    button.style.background = active
+      ? "#39301e"
+      : "#171717";
+
+    button.setAttribute(
+      "aria-selected",
+      String(active)
+    );
+  });
+
+  buttons[index].scrollIntoView({
+    block: "nearest"
+  });
+}
+
+function openSelectedSuggestion() {
+  if (activeSuggestionIndex < 0 || !suggestionBox) {
+    return false;
+  }
+
+  const buttons = suggestionBox.querySelectorAll(
+    "button[data-suggestion-id]"
+  );
+
+  const selected = buttons[activeSuggestionIndex];
+
+  if (!selected) return false;
+
+  const entry = getEntryById(
+    selected.dataset.suggestionId
+  );
+
+  if (!entry || !entryMatchesFilters(entry)) return false;
+
+  hideSuggestions();
+  openEntry(entry);
+
+  return true;
+}
+
+
+/* =========================================
    SEARCH RESULT CARDS
    ========================================= */
 
@@ -613,6 +837,7 @@ function renderEntries() {
   );
 
   const start = (state.currentPage - 1) * CONFIG.entriesPerPage;
+
   const pageEntries = state.filteredEntries.slice(
     start,
     start + CONFIG.entriesPerPage
@@ -630,7 +855,10 @@ function renderEntries() {
       </p>
     `;
 
-    elements.pagination.innerHTML = "";
+    if (elements.pagination) {
+      elements.pagination.innerHTML = "";
+    }
+
     return;
   }
 
@@ -703,7 +931,7 @@ function changePage(page) {
    ========================================= */
 
 function openEntry(entry) {
-  if (!entry || !elements.entryDialog) return;
+  if (!entry || !elements.entryDialog || !elements.dialogContent) return;
 
   state.currentEntry = entry;
 
@@ -1017,31 +1245,83 @@ async function copyText(text) {
    ========================================= */
 
 function setupEvents() {
-  elements.searchInput?.addEventListener("input", updateResults);
+  elements.searchInput?.addEventListener("input", () => {
+    updateResults();
+    renderSuggestions(elements.searchInput.value);
+  });
 
   elements.searchInput?.addEventListener("keydown", event => {
-    if (event.key !== "Enter") return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
 
-    event.preventDefault();
+      const buttons = suggestionBox?.querySelectorAll(
+        "button[data-suggestion-id]"
+      ) || [];
 
-    const query = elements.searchInput.value.trim();
+      if (buttons.length) {
+        const nextIndex = activeSuggestionIndex + 1;
 
-    if (!query) return;
+        selectSuggestion(
+          nextIndex >= buttons.length ? 0 : nextIndex
+        );
+      }
 
-    const exactMatch = state.filteredEntries.find(entry =>
-      normalise(entry.term) === normalise(query)
-    );
+      return;
+    }
 
-    if (exactMatch) {
-      addToHistory(exactMatch);
-      showStatus(`Added "${exactMatch.term}" to your search history.`);
-    } else {
-      showStatus("Open a matching result to add that word to your history.");
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      const buttons = suggestionBox?.querySelectorAll(
+        "button[data-suggestion-id]"
+      ) || [];
+
+      if (buttons.length) {
+        const previousIndex = activeSuggestionIndex - 1;
+
+        selectSuggestion(
+          previousIndex < 0
+            ? buttons.length - 1
+            : previousIndex
+        );
+      }
+
+      return;
+    }
+
+    if (event.key === "Escape") {
+      hideSuggestions();
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+
+      if (openSelectedSuggestion()) return;
+
+      const query = elements.searchInput.value.trim();
+
+      if (!query) return;
+
+      const exactMatch = state.entries.find(entry =>
+        entryMatchesFilters(entry) &&
+        normalise(entry.term) === normalise(query)
+      );
+
+      if (exactMatch) {
+        hideSuggestions();
+        openEntry(exactMatch);
+      } else {
+        showStatus(
+          "Choose a matching suggestion or open a search result."
+        );
+      }
     }
   });
 
   elements.clearSearch?.addEventListener("click", () => {
     elements.searchInput.value = "";
+    hideSuggestions();
     updateResults();
     elements.searchInput.focus();
   });
@@ -1052,7 +1332,13 @@ function setupEvents() {
     elements.usageFilter,
     elements.regionFilter
   ].forEach(select => {
-    select?.addEventListener("change", updateResults);
+    select?.addEventListener("change", () => {
+      updateResults();
+
+      if (elements.searchInput?.value.trim()) {
+        renderSuggestions(elements.searchInput.value);
+      }
+    });
   });
 
   elements.resetFilters?.addEventListener("click", () => {
@@ -1066,6 +1352,10 @@ function setupEvents() {
     });
 
     updateResults();
+
+    if (elements.searchInput?.value.trim()) {
+      renderSuggestions(elements.searchInput.value);
+    }
   });
 
   elements.entriesGrid?.addEventListener("click", event => {
@@ -1232,6 +1522,7 @@ function registerServiceWorker() {
    ========================================= */
 
 setupEvents();
+setupAutocomplete();
 updateConnectionState();
 initialise();
 registerServiceWorker();
