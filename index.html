@@ -6,13 +6,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
   <meta name="description" content="GENZ Dictionary — A global English, slang and cultural intelligence dictionary.">
-
   <title>GENZ Dictionary</title>
-
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
 
   <style>
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #090909;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .7s ease, visibility 0s linear .7s;
+    }
+
+    .splash-screen img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .splash-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .alphabet-section {
       margin: 25px 0;
     }
@@ -75,16 +101,24 @@
         grid-template-columns: repeat(6, minmax(0, 1fr));
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-screen {
+        transition-duration: .01ms;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-  <header class="site-header">
+  <div id="splashScreen" class="splash-screen" aria-label="GENZ Dictionary loading">
+    <img src="./splash-screen.png" alt="GENZ Dictionary" fetchpriority="high">
+  </div>
 
+  <header class="site-header">
     <div class="brand">
       <div class="brand-mark">G</div>
-
       <div class="brand-text">
         <strong>GENZ DICTIONARY</strong>
         <small>Language evolves. Understanding grows.</small>
@@ -92,27 +126,16 @@
     </div>
 
     <div class="header-actions">
-      <span id="connectionState" class="connection">
-        Checking connection...
-      </span>
-
-      <button id="installButton" class="button" hidden>
-        Install App
-      </button>
+      <span id="connectionState" class="connection">Checking connection...</span>
+      <button id="installButton" class="button" hidden>Install App</button>
     </div>
-
   </header>
 
   <main class="container">
 
     <section class="hero">
       <p class="eyebrow">A GLOBAL LANGUAGE REFERENCE</p>
-
-      <h1>
-        Language evolves.<br>
-        <span>Understanding grows.</span>
-      </h1>
-
+      <h1>Language evolves.<br><span>Understanding grows.</span></h1>
       <p class="hero-description">
         Explore English, generations, slang, internet culture,
         regional expressions, academic language and the words
@@ -121,316 +144,171 @@
     </section>
 
     <nav class="main-navigation" aria-label="Main navigation">
-
-      <button
-        id="dictionaryTab"
-        class="nav-tab active"
-        type="button"
-        aria-selected="true">
+      <button id="dictionaryTab" class="nav-tab active" type="button" aria-selected="true">
         Dictionary
       </button>
-
-      <button
-        id="historyTab"
-        class="nav-tab"
-        type="button"
-        aria-selected="false">
-        History
-        <span id="historyCount" class="nav-count">0</span>
+      <button id="historyTab" class="nav-tab" type="button" aria-selected="false">
+        History <span id="historyCount" class="nav-count">0</span>
       </button>
-
-      <button
-        id="savedTab"
-        class="nav-tab"
-        type="button"
-        aria-selected="false">
-        Saved Words
-        <span id="savedCount" class="nav-count">0</span>
+      <button id="savedTab" class="nav-tab" type="button" aria-selected="false">
+        Saved Words <span id="savedCount" class="nav-count">0</span>
       </button>
-
     </nav>
 
-    <!-- DICTIONARY -->
-
     <section id="dictionaryPanel" class="tab-panel">
-
       <section class="search-section">
-
         <p class="eyebrow">DISCOVER LANGUAGE</p>
-
         <h2>Find a word</h2>
-
-        <p class="section-description">
-          Search for a word or expression to explore its meaning.
-        </p>
+        <p class="section-description">Search for a word or expression to explore its meaning.</p>
 
         <div class="search-wrap">
-
-          <input
-            id="searchInput"
-            type="search"
+          <input id="searchInput" type="search"
             placeholder="Enter a word or expression..."
-            autocomplete="off"
-            aria-label="Search dictionary">
-
-          <button
-            id="clearSearch"
-            class="clear-button"
-            type="button"
-            aria-label="Clear search">
-            ×
-          </button>
-
+            autocomplete="off" aria-label="Search dictionary">
+          <button id="clearSearch" class="clear-button" type="button"
+            aria-label="Clear search">×</button>
         </div>
 
         <p class="search-hint">
           Search by the beginning of a word. Select a suggestion
           or open a matching result to view its full entry.
         </p>
-
       </section>
-
-      <!-- A-Z NAVIGATION -->
 
       <section class="alphabet-section">
-
         <p class="alphabet-title">BROWSE A–Z</p>
-
-        <div
-          id="alphabetNavigation"
-          class="alphabet-navigation"
+        <div id="alphabetNavigation" class="alphabet-navigation"
           aria-label="Browse dictionary alphabetically">
-
-          <button class="letter-button" type="button" data-letter="A" aria-pressed="false">A</button>
-          <button class="letter-button" type="button" data-letter="B" aria-pressed="false">B</button>
-          <button class="letter-button" type="button" data-letter="C" aria-pressed="false">C</button>
-          <button class="letter-button" type="button" data-letter="D" aria-pressed="false">D</button>
-          <button class="letter-button" type="button" data-letter="E" aria-pressed="false">E</button>
-          <button class="letter-button" type="button" data-letter="F" aria-pressed="false">F</button>
-          <button class="letter-button" type="button" data-letter="G" aria-pressed="false">G</button>
-          <button class="letter-button" type="button" data-letter="H" aria-pressed="false">H</button>
-          <button class="letter-button" type="button" data-letter="I" aria-pressed="false">I</button>
-          <button class="letter-button" type="button" data-letter="J" aria-pressed="false">J</button>
-          <button class="letter-button" type="button" data-letter="K" aria-pressed="false">K</button>
-          <button class="letter-button" type="button" data-letter="L" aria-pressed="false">L</button>
-          <button class="letter-button" type="button" data-letter="M" aria-pressed="false">M</button>
-          <button class="letter-button" type="button" data-letter="N" aria-pressed="false">N</button>
-          <button class="letter-button" type="button" data-letter="O" aria-pressed="false">O</button>
-          <button class="letter-button" type="button" data-letter="P" aria-pressed="false">P</button>
-          <button class="letter-button" type="button" data-letter="Q" aria-pressed="false">Q</button>
-          <button class="letter-button" type="button" data-letter="R" aria-pressed="false">R</button>
-          <button class="letter-button" type="button" data-letter="S" aria-pressed="false">S</button>
-          <button class="letter-button" type="button" data-letter="T" aria-pressed="false">T</button>
-          <button class="letter-button" type="button" data-letter="U" aria-pressed="false">U</button>
-          <button class="letter-button" type="button" data-letter="V" aria-pressed="false">V</button>
-          <button class="letter-button" type="button" data-letter="W" aria-pressed="false">W</button>
-          <button class="letter-button" type="button" data-letter="X" aria-pressed="false">X</button>
-          <button class="letter-button" type="button" data-letter="Y" aria-pressed="false">Y</button>
-          <button class="letter-button" type="button" data-letter="Z" aria-pressed="false">Z</button>
-
+          <button class="letter-button" type="button" data-letter="A">A</button>
+          <button class="letter-button" type="button" data-letter="B">B</button>
+          <button class="letter-button" type="button" data-letter="C">C</button>
+          <button class="letter-button" type="button" data-letter="D">D</button>
+          <button class="letter-button" type="button" data-letter="E">E</button>
+          <button class="letter-button" type="button" data-letter="F">F</button>
+          <button class="letter-button" type="button" data-letter="G">G</button>
+          <button class="letter-button" type="button" data-letter="H">H</button>
+          <button class="letter-button" type="button" data-letter="I">I</button>
+          <button class="letter-button" type="button" data-letter="J">J</button>
+          <button class="letter-button" type="button" data-letter="K">K</button>
+          <button class="letter-button" type="button" data-letter="L">L</button>
+          <button class="letter-button" type="button" data-letter="M">M</button>
+          <button class="letter-button" type="button" data-letter="N">N</button>
+          <button class="letter-button" type="button" data-letter="O">O</button>
+          <button class="letter-button" type="button" data-letter="P">P</button>
+          <button class="letter-button" type="button" data-letter="Q">Q</button>
+          <button class="letter-button" type="button" data-letter="R">R</button>
+          <button class="letter-button" type="button" data-letter="S">S</button>
+          <button class="letter-button" type="button" data-letter="T">T</button>
+          <button class="letter-button" type="button" data-letter="U">U</button>
+          <button class="letter-button" type="button" data-letter="V">V</button>
+          <button class="letter-button" type="button" data-letter="W">W</button>
+          <button class="letter-button" type="button" data-letter="X">X</button>
+          <button class="letter-button" type="button" data-letter="Y">Y</button>
+          <button class="letter-button" type="button" data-letter="Z">Z</button>
         </div>
 
-        <button
-          id="clearLetterFilter"
-          class="button button-outline alphabet-clear"
-          type="button">
+        <button id="clearLetterFilter" class="button button-outline alphabet-clear" type="button">
           Clear letter selection
         </button>
-
       </section>
-
-      <!-- FILTERS -->
 
       <section class="toolbar" aria-label="Dictionary filters">
-
-        <label>
-          Category
-          <select id="categoryFilter">
-            <option value="all">All categories</option>
-          </select>
+        <label>Category
+          <select id="categoryFilter"><option value="all">All categories</option></select>
         </label>
-
-        <label>
-          Language level
-          <select id="levelFilter">
-            <option value="all">All levels</option>
-          </select>
+        <label>Language level
+          <select id="levelFilter"><option value="all">All levels</option></select>
         </label>
-
-        <label>
-          Usage
-          <select id="usageFilter">
-            <option value="all">All usage types</option>
-          </select>
+        <label>Usage
+          <select id="usageFilter"><option value="all">All usage types</option></select>
         </label>
-
-        <label>
-          Region
-          <select id="regionFilter">
-            <option value="all">All regions</option>
-          </select>
+        <label>Region
+          <select id="regionFilter"><option value="all">All regions</option></select>
         </label>
-
-        <button
-          id="resetFilters"
-          class="button button-outline"
-          type="button">
-          Reset filters
-        </button>
-
+        <button id="resetFilters" class="button button-outline" type="button">Reset filters</button>
       </section>
 
-      <!-- RESULTS -->
-
       <section class="results-section">
-
         <div class="results-head">
-
           <div>
             <p class="eyebrow">DICTIONARY COLLECTION</p>
             <h2>Search results</h2>
           </div>
-
           <p id="resultCount">Loading entries...</p>
-
         </div>
-
-        <p
-          id="statusMessage"
-          class="status-message"
-          aria-live="polite">
-        </p>
-
+        <p id="statusMessage" class="status-message" aria-live="polite"></p>
         <div id="entriesGrid" class="entries-grid"></div>
-
         <div id="pagination" class="pagination"></div>
-
       </section>
-
     </section>
 
-    <!-- HISTORY -->
-
-    <section
-      id="historyPanel"
-      class="tab-panel"
-      hidden>
-
+    <section id="historyPanel" class="tab-panel" hidden>
       <div class="panel-heading">
-
         <div>
           <p class="eyebrow">YOUR ACTIVITY</p>
           <h2>Search History</h2>
-
-          <p class="section-description">
-            Revisit words you have previously explored.
-          </p>
+          <p class="section-description">Revisit words you have previously explored.</p>
         </div>
-
-        <button
-          id="clearHistory"
-          class="button button-outline"
-          type="button">
-          Clear history
-        </button>
-
+        <button id="clearHistory" class="button button-outline" type="button">Clear history</button>
       </div>
-
       <div id="historyList" class="personal-list"></div>
-
     </section>
 
-    <!-- SAVED WORDS -->
-
-    <section
-      id="savedPanel"
-      class="tab-panel"
-      hidden>
-
+    <section id="savedPanel" class="tab-panel" hidden>
       <div class="panel-heading">
-
         <div>
           <p class="eyebrow">YOUR COLLECTION</p>
           <h2>Saved Words</h2>
-
-          <p class="section-description">
-            Keep useful words together for future reference.
-          </p>
+          <p class="section-description">Keep useful words together for future reference.</p>
         </div>
-
-        <button
-          id="clearSaved"
-          class="button button-outline"
-          type="button">
-          Clear saved words
-        </button>
-
+        <button id="clearSaved" class="button button-outline" type="button">Clear saved words</button>
       </div>
-
       <div id="savedList" class="personal-list"></div>
-
     </section>
 
-    <!-- EDITORIAL STANDARD -->
-
     <section class="about-panel">
-
       <p class="eyebrow">OUR EDITORIAL STANDARD</p>
-
       <h2>Knowledge with integrity.</h2>
-
       <p>
         GENZ Dictionary is committed to linguistic accuracy,
         cultural respect and Christian integrity.
       </p>
-
       <p>
         We explain language responsibly without promoting
         harmful or disrespectful behaviour. Definitions remain
-        accurate, while faith-based guidance is included where
-        relevant.
+        accurate, while faith-based guidance is included where relevant.
       </p>
-
       <p>
         Our mission is to make language understandable across
         generations, cultures, regions and professional fields.
       </p>
-
     </section>
-
   </main>
 
-  <!-- ENTRY DETAILS DIALOG -->
-
   <dialog id="entryDialog" class="entry-dialog">
-
-    <button
-      id="closeDialog"
-      class="dialog-close"
-      type="button"
-      aria-label="Close entry">
-      ×
-    </button>
-
+    <button id="closeDialog" class="dialog-close" type="button" aria-label="Close entry">×</button>
     <div id="dialogContent" class="dialog-content"></div>
-
     <div id="dialogActions" class="dialog-actions"></div>
-
   </dialog>
 
-  <!-- FOOTER -->
-
   <footer class="site-footer">
-
     <span>GENZ Dictionary</span>
-
     <span>Language evolves. Understanding grows.</span>
-
     <span id="datasetVersion">Loading dataset...</span>
-
   </footer>
 
-  <script src="app.js" defer></script>
+  <script>
+    (() => {
+      const splash = document.getElementById("splashScreen");
+      if (!splash) return;
 
+      window.setTimeout(() => {
+        splash.classList.add("is-hidden");
+        window.setTimeout(() => splash.remove(), 750);
+      }, 2000);
+    })();
+  </script>
+
+  <script src="app.js" defer></script>
 </body>
 </html>
