@@ -2,8 +2,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://gafahmark64-sys.github.io/genz-dictionary/data/schema.json",
-  "title": "GENZ Dictionary Data Schema",
-  "description": "Validation rules for the GENZ Dictionary vocabulary database.",
+  "title": "GENZ Dictionary Content Engine Schema",
+  "description": "Structured dictionary entries supporting multiple meanings, regional usage, pronunciation, examples and editorial review.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -64,8 +64,28 @@
           "type": "string",
           "minLength": 1
         },
+        "senses": {
+          "type": "array",
+          "description": "Individual meanings belonging to this headword.",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sense"
+          }
+        },
         "pronunciation": {
           "type": "string"
+        },
+        "phonetic": {
+          "type": "string"
+        },
+        "syllables": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "pronunciationAudio": {
+          "type": "string"
+        },
+        "headwordVariants": {
+          "$ref": "#/$defs/stringArray"
         },
         "level": {
           "type": "string",
@@ -89,7 +109,7 @@
           "$ref": "#/$defs/stringArray"
         },
         "examples": {
-          "$ref": "#/$defs/stringArray"
+          "$ref": "#/$defs/exampleArray"
         },
         "context": {
           "type": "string"
@@ -101,50 +121,19 @@
           "$ref": "#/$defs/stringArray"
         },
         "origin": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "description",
-            "confidence",
-            "sources"
-          ],
-          "properties": {
-            "description": {
-              "type": "string"
-            },
-            "confidence": {
-              "type": "string",
-              "enum": [
-                "Verified",
-                "Reported",
-                "Uncertain",
-                "Unknown"
-              ]
-            },
-            "sources": {
-              "$ref": "#/$defs/stringArray"
-            }
-          }
+          "$ref": "#/$defs/origin"
         },
         "guidance": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "sensitivity",
-            "faithBased",
-            "alternatives"
-          ],
-          "properties": {
-            "sensitivity": {
-              "type": "string"
-            },
-            "faithBased": {
-              "type": "string"
-            },
-            "alternatives": {
-              "$ref": "#/$defs/stringArray"
-            }
-          }
+          "$ref": "#/$defs/guidance"
+        },
+        "sources": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "editorialStatus": {
+          "$ref": "#/$defs/editorialStatus"
         },
         "reviewStatus": {
           "type": "string",
@@ -159,6 +148,203 @@
           ]
         }
       }
+    },
+    "sense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "definition"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partOfSpeech": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "examples": {
+          "$ref": "#/$defs/exampleArray"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/region"
+          }
+        },
+        "categories": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "generation": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "usageCategories": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "context": {
+          "type": "string"
+        },
+        "register": {
+          "type": "string"
+        },
+        "synonyms": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "antonyms": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "guidance": {
+          "$ref": "#/$defs/guidance"
+        },
+        "sources": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "editorialStatus": {
+          "$ref": "#/$defs/editorialStatus"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": [
+            "Emerging",
+            "Popular",
+            "Fading",
+            "Outdated",
+            "Regional",
+            "Uncertain",
+            "Unreviewed"
+          ]
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "name"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "GH",
+            "NG",
+            "ZA",
+            "KE",
+            "UG",
+            "TZ",
+            "UK",
+            "US",
+            "AU",
+            "GLOBAL"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "sourceIds": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "exampleArray": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sentence"
+            ],
+            "properties": {
+              "sentence": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "confidence",
+        "sources"
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "Verified",
+            "Reported",
+            "Uncertain",
+            "Unknown"
+          ]
+        },
+        "sources": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "guidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sensitivity",
+        "faithBased",
+        "alternatives"
+      ],
+      "properties": {
+        "sensitivity": {
+          "type": "string"
+        },
+        "faithBased": {
+          "type": "string"
+        },
+        "alternatives": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "editorialStatus": {
+      "type": "string",
+      "enum": [
+        "imported_unverified",
+        "needs_review",
+        "reviewed",
+        "verified",
+        "approved",
+        "rejected"
+      ]
     },
     "stringArray": {
       "type": "array",
