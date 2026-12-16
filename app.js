@@ -16,6 +16,8 @@ const CONFIG = {
   maximumSuggestions: 8
 };
 
+let searchIndex = [];
+
 const state = {
   entries: [],
   categories: [],
@@ -371,6 +373,9 @@ async function initialise() {
 
     state.entries = state.entries.filter(isValidEntry);
 
+    // Build the search index once after loading the dictionary.
+    buildSearchIndex();
+
     if (!state.entries.length) {
       throw new Error("No valid dictionary entries were found.");
     }
@@ -490,9 +495,53 @@ function entryMatchesLetter(entry) {
 
 
 /* =========================================
-   SEARCH AND FILTERING
+   SEARCH INDEX AND FILTERING
    Search cards never reveal definitions.
    ========================================= */
+
+function buildSearchIndex() {
+  searchIndex = state.entries.map(entry => ({
+    entry,
+    key: normalise(entry.term)
+  })).sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+}
+
+function getSearchCandidates(query) {
+  const key = normalise(query);
+
+  if (!key) {
+    return searchIndex.map(item => item.entry);
+  }
+
+  let low = 0;
+  let high = searchIndex.length;
+
+  // Binary search finds the first possible prefix match.
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+
+    if (searchIndex[middle].key < key) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  // Collect matching terms until the prefix no longer matches.
+  const matches = [];
+
+  for (let i = low; i < searchIndex.length; i++) {
+    const item = searchIndex[i];
+
+    if (!item.key.startsWith(key)) {
+      break;
+    }
+
+    matches.push(item.entry);
+  }
+
+  return matches;
+}
 
 function entryMatchesSearch(entry, query) {
   if (!query) return true;
@@ -543,13 +592,11 @@ function updateResults() {
   state.usage = elements.usageFilter?.value || "all";
   state.region = elements.regionFilter?.value || "all";
 
-  state.filteredEntries = state.entries
+  state.filteredEntries = getSearchCandidates(state.search)
     .filter(entry =>
-      entryMatchesSearch(entry, state.search) &&
       entryMatchesLetter(entry) &&
       entryMatchesFilters(entry)
-    )
-    .sort((a, b) => a.term.localeCompare(b.term, undefined, { sensitivity: "base" }));
+    );
 
   state.currentPage = 1;
   renderEntries();
@@ -618,13 +665,11 @@ function hideSuggestions() {
 function getSuggestions(query) {
   if (!normalise(query)) return [];
 
-  return state.entries
+  return getSearchCandidates(query)
     .filter(entry =>
       entryMatchesFilters(entry) &&
-      entryMatchesLetter(entry) &&
-      entryMatchesSearch(entry, query)
+      entryMatchesLetter(entry)
     )
-    .sort((a, b) => a.term.localeCompare(b.term))
     .slice(0, CONFIG.maximumSuggestions);
 }
 
